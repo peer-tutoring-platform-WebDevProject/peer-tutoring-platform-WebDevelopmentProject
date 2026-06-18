@@ -28,4 +28,5 @@ This project is a web-based peer tutoring platform that allows students and tuto
 - `database/schema.sql` - Database table structure
 
 ## Team Members
-- Your Name
+- Anag Venkat
+- Jacky Chen
