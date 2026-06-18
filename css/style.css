@@ -58,3 +58,44 @@ nav a {
 .btn.secondary {
     background-color: #64748b;
 }
+
+.form-container {
+    display: flex;
+    justify-content: center;
+    margin-top: 60px;
+}
+
+.form-card {
+    background: white;
+    padding: 40px;
+    border-radius: 12px;
+    width: 450px;
+}
+
+.form-card h1 {
+    margin-bottom: 25px;
+    text-align: center;
+}
+
+.form-card form {
+    display: flex;
+    flex-direction: column;
+}
+
+.form-card label {
+    margin-top: 15px;
+    margin-bottom: 5px;
+}
+
+.form-card input,
+.form-card select {
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+}
+
+.form-card button {
+    margin-top: 25px;
+    border: none;
+    cursor: pointer;
+}
