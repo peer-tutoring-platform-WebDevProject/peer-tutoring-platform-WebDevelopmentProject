@@ -1,32 +1,62 @@
-# Peer Tutoring Platform
+## Setup Instructions
 
-## Project Description
-This project is a web-based peer tutoring platform that allows students and tutors to create accounts, log in, manage profiles, schedule tutoring sessions, and leave reviews.
+### Required Software
 
-## Main Features
-- Student and tutor account creation
-- Secure login and logout
-- Tutor profile management
-- Tutor search by subject, availability, and rating
-- Tutoring session scheduling
-- Tutor accept/decline session requests
-- Student ratings and reviews
-- Personalized dashboards
+Before running the project, make sure you have the following installed:
 
-## Technologies Used
-- HTML
-- CSS
-- JavaScript
-- Database system
+- **Visual Studio Code**
+- **Node.js** (https://nodejs.org/)
+- **MySQL** (MySQL Server + MySQL Workbench)
+- **Git**
 
-## Project Structure
-- `index.html` - Home page
-- `register.html` - Account registration page
-- `login.html` - Login page
-- `student-dashboard.html` - Student dashboard
-- `tutor-dashboard.html` - Tutor dashboard
-- `database/schema.sql` - Database table structure
+### Required VS Code Extensions
 
-## Team Members
-- Anag Venkat
-- Jacky Chen
+Install the following extension:
+
+- **Live Server**
+
+### Backend Setup
+
+Open a terminal inside the `backend` folder and run:
+
+```bash
+npm init -y
+npm install express mysql2 cors bcrypt
+```
+
+### Running the Backend
+
+Navigate to the `backend` folder and start the server:
+
+```bash
+node server.js
+```
+
+### Running the Frontend
+
+1. Open the project in Visual Studio Code.
+2. Open `index.html`.
+3. Right-click anywhere inside the file.
+4. Select **Open with Live Server**.
+
+The website will open automatically in your browser.
+
+### Windows PowerShell Note
+
+If you receive the error:
+
+```
+npm.ps1 cannot be loaded because running scripts is disabled on this system
+```
+
+Either:
+
+- Use **Command Prompt** instead of **PowerShell** in VS Code.
+
+or run the following command in **PowerShell as Administrator**:
+
+```powershell
+Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+```
+
+Then restart VS Code.
