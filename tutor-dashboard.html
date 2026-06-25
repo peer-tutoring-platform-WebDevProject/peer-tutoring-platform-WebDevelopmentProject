@@ -4,18 +4,73 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Peer Tutoring Platform</title>
+    <title>Tutor Dashboard - Peer Tutoring Platform</title>
 
     <link rel="stylesheet" href="css/style.css">
 </head>
 
 <body>
 
-    <!-- Main page content goes here -->
+    <nav>
+        <h2>Peer Tutoring</h2>
 
+        <div>
+            <a href="index.html">Home</a>
+            <a href="tutors.html">Find Tutors</a>
+            <a href="schedule.html">Schedule</a>
+            <a href="reviews.html">Reviews</a>
+            <a href="login.html">Logout</a>
+        </div>
+    </nav>
 
+    <main class="dashboard-container">
+
+        <h1>Welcome, Tutor!</h1>
+        <p class="dashboard-subtitle">Manage your tutor profile, availability, and session requests.</p>
+
+        <section class="dashboard-grid">
+
+            <div class="dashboard-card">
+                <h2>Manage Profile</h2>
+                <p>Update your subjects, experience, and tutoring information.</p>
+                <a href="tutors.html" class="btn">Edit Profile</a>
+            </div>
+
+            <div class="dashboard-card">
+                <h2>Availability</h2>
+                <p>Set the days and times when students can schedule with you.</p>
+                <a href="schedule.html" class="btn">Update Availability</a>
+            </div>
+
+            <div class="dashboard-card">
+                <h2>Reviews</h2>
+                <p>View student ratings and feedback from completed sessions.</p>
+                <a href="reviews.html" class="btn">View Reviews</a>
+            </div>
+
+        </section>
+
+        <section class="sessions-section">
+
+            <h2>Session Requests</h2>
+
+            <div class="session-card">
+                <h3>Calculus Tutoring Request</h3>
+                <p><strong>Student:</strong> Alex Brown</p>
+                <p><strong>Date:</strong> June 30</p>
+                <p><strong>Time:</strong> 3:00 PM</p>
+                <p><strong>Status:</strong> Pending</p>
+
+                <a href="#" class="btn">Accept</a>
+                <a href="#" class="btn secondary">Decline</a>
+            </div>
+
+        </section>
+
+    </main>
 
     <script src="js/script.js"></script>
+
 </body>
 
 </html>

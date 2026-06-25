@@ -4,18 +4,64 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Peer Tutoring Platform</title>
+    <title>Reviews - Peer Tutoring Platform</title>
 
     <link rel="stylesheet" href="css/style.css">
 </head>
 
 <body>
 
-    <!-- Main page content goes here -->
+    <nav>
+        <h2>Peer Tutoring</h2>
 
+        <div>
+            <a href="index.html">Home</a>
+            <a href="student-dashboard.html">Dashboard</a>
+            <a href="tutors.html">Find Tutors</a>
+            <a href="schedule.html">Schedule</a>
+            <a href="login.html">Logout</a>
+        </div>
+    </nav>
 
+    <main class="form-container">
+
+        <div class="form-card">
+
+            <h1>Leave a Review</h1>
+
+            <form>
+
+                <label>Select Tutor</label>
+                <select>
+                    <option>John Smith</option>
+                    <option>Sarah Johnson</option>
+                    <option>Emily Chen</option>
+                </select>
+
+                <label>Rating</label>
+                <select>
+                    <option>⭐⭐⭐⭐⭐ (5)</option>
+                    <option>⭐⭐⭐⭐ (4)</option>
+                    <option>⭐⭐⭐ (3)</option>
+                    <option>⭐⭐ (2)</option>
+                    <option>⭐ (1)</option>
+                </select>
+
+                <label>Review</label>
+                <textarea rows="6" placeholder="Write your review..."></textarea>
+
+                <button class="btn">
+                    Submit Review
+                </button>
+
+            </form>
+
+        </div>
+
+    </main>
 
     <script src="js/script.js"></script>
+
 </body>
 
 </html>

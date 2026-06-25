@@ -4,18 +4,64 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Peer Tutoring Platform</title>
+    <title>Schedule Session - Peer Tutoring Platform</title>
 
     <link rel="stylesheet" href="css/style.css">
 </head>
 
 <body>
 
-    <!-- Main page content goes here -->
+    <nav>
+        <h2>Peer Tutoring</h2>
 
+        <div>
+            <a href="index.html">Home</a>
+            <a href="student-dashboard.html">Dashboard</a>
+            <a href="tutors.html">Find Tutors</a>
+            <a href="reviews.html">Reviews</a>
+            <a href="login.html">Logout</a>
+        </div>
+    </nav>
 
+    <main class="form-container">
+
+        <div class="form-card">
+
+            <h1>Schedule a Tutoring Session</h1>
+
+            <form>
+
+                <label>Select Tutor</label>
+                <select required>
+                    <option>John Smith</option>
+                    <option>Sarah Johnson</option>
+                    <option>Emily Chen</option>
+                </select>
+
+                <label>Subject</label>
+                <input type="text" placeholder="Enter subject" required>
+
+                <label>Date</label>
+                <input type="date" required>
+
+                <label>Time</label>
+                <input type="time" required>
+
+                <label>Additional Notes</label>
+                <textarea rows="5" placeholder="Optional notes..."></textarea>
+
+                <button class="btn" type="submit">
+                    Request Session
+                </button>
+
+            </form>
+
+        </div>
+
+    </main>
 
     <script src="js/script.js"></script>
+
 </body>
 
 </html>
