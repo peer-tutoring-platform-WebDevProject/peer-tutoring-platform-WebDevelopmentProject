@@ -4,59 +4,84 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Peer Tutoring Platform</title>
+    <title>Register - Peer Tutoring Platform</title>
 
     <link rel="stylesheet" href="css/style.css">
 </head>
 
 <body>
 
-<nav>
-    <h2>Peer Tutoring</h2>
+    <nav>
+        <h2>Peer Tutoring</h2>
 
-    <div>
-        <a href="index.html">Home</a>
-        <a href="tutors.html">Find Tutors</a>
-        <a href="login.html">Login</a>
-        <a href="register.html">Register</a>
-    </div>
-</nav>
+        <div>
+            <a href="index.html">Home</a>
+            <a href="tutors.html">Find Tutors</a>
+            <a href="login.html">Login</a>
+            <a href="register.html">Register</a>
+        </div>
+    </nav>
 
-<main class="form-container">
+    <main class="form-container">
 
-    <div class="form-card">
-        <h1>Create Account</h1>
+        <div class="form-card">
 
-        <form>
+            <h1>Create Account</h1>
 
-            <label>Full Name</label>
-            <input type="text">
+            <form>
 
-            <label>Email</label>
-            <input type="email">
+                <label for="fullname">Full Name</label>
+                <input
+                    type="text"
+                    id="fullname"
+                    placeholder="Enter your full name"
+                    required>
 
-            <label>Password</label>
-            <input type="password">
+                <label for="email">Email</label>
+                <input
+                    type="email"
+                    id="email"
+                    placeholder="Enter your email"
+                    required>
 
-            <label>Role</label>
+                <label for="password">Password</label>
+                <input
+                    type="password"
+                    id="password"
+                    placeholder="Create a password"
+                    required>
 
-            <select>
-                <option>Student</option>
-                <option>Tutor</option>
-            </select>
+                <label for="confirm-password">Confirm Password</label>
+                <input
+                    type="password"
+                    id="confirm-password"
+                    placeholder="Confirm your password"
+                    required>
 
-            <button type="submit" class="btn">
-                Create Account
-            </button>
+                <label for="role">Role</label>
+                <select id="role" required>
+                    <option value="">Select a role</option>
+                    <option>Student</option>
+                    <option>Tutor</option>
+                </select>
 
-        </form>
-    </div>
+                <button type="submit" class="btn">
+                    Create Account
+                </button>
 
-</main>
+            </form>
 
+            <p class="small-text">
+                Already have an account?
+                <a href="login.html">Login here</a>
+            </p>
 
+        </div>
+
+    </main>
 
     <script src="js/script.js"></script>
+
 </body>
 
 </html>
