@@ -1,38 +1,85 @@
 CREATE DATABASE IF NOT EXISTS peer_tutoring_db;
 USE peer_tutoring_db;
 
-CREATE TABLE Users (
+DROP TABLE IF EXISTS reviews;
+DROP TABLE IF EXISTS sessions;
+DROP TABLE IF EXISTS tutor_profiles;
+DROP TABLE IF EXISTS users;
+
+CREATE TABLE users (
     user_id INT PRIMARY KEY AUTO_INCREMENT,
     name VARCHAR(100) NOT NULL,
-    email VARCHAR(100) UNIQUE NOT NULL,
+    email VARCHAR(150) NOT NULL UNIQUE,
     password VARCHAR(255) NOT NULL,
-    role ENUM('student', 'tutor') NOT NULL
+    role ENUM('student', 'tutor') NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE TABLE TutorProfiles (
+CREATE TABLE tutor_profiles (
     tutor_id INT PRIMARY KEY AUTO_INCREMENT,
-    user_id INT NOT NULL,
+    user_id INT NOT NULL UNIQUE,
     subject VARCHAR(100),
     experience TEXT,
     availability TEXT,
     rating DECIMAL(2,1) DEFAULT 0.0,
-    FOREIGN KEY (user_id) REFERENCES Users(user_id)
+    CONSTRAINT fk_tutor_user
+        FOREIGN KEY (user_id)
+        REFERENCES users(user_id)
+        ON DELETE CASCADE
 );
 
-CREATE TABLE Sessions (
+CREATE TABLE sessions (
     session_id INT PRIMARY KEY AUTO_INCREMENT,
     student_id INT NOT NULL,
     tutor_id INT NOT NULL,
-    session_date DATE,
-    session_time TIME,
-    status VARCHAR(20) DEFAULT 'pending',
-    notes TEXT
+    subject VARCHAR(100) NOT NULL,
+    session_date DATE NOT NULL,
+    session_time TIME NOT NULL,
+    status ENUM(
+        'pending',
+        'accepted',
+        'declined',
+        'completed',
+        'cancelled'
+    ) DEFAULT 'pending',
+    notes TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT fk_session_student
+        FOREIGN KEY (student_id)
+        REFERENCES users(user_id)
+        ON DELETE CASCADE,
+
+    CONSTRAINT fk_session_tutor
+        FOREIGN KEY (tutor_id)
+        REFERENCES users(user_id)
+        ON DELETE CASCADE
 );
 
-CREATE TABLE Reviews (
+CREATE TABLE reviews (
     review_id INT PRIMARY KEY AUTO_INCREMENT,
     student_id INT NOT NULL,
     tutor_id INT NOT NULL,
-    rating INT,
-    comment TEXT
+    session_id INT,
+    rating INT NOT NULL,
+    comment TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT chk_review_rating
+        CHECK (rating BETWEEN 1 AND 5),
+
+    CONSTRAINT fk_review_student
+        FOREIGN KEY (student_id)
+        REFERENCES users(user_id)
+        ON DELETE CASCADE,
+
+    CONSTRAINT fk_review_tutor
+        FOREIGN KEY (tutor_id)
+        REFERENCES users(user_id)
+        ON DELETE CASCADE,
+
+    CONSTRAINT fk_review_session
+        FOREIGN KEY (session_id)
+        REFERENCES sessions(session_id)
+        ON DELETE SET NULL
 );
