@@ -3,23 +3,33 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
     <title>Schedule Session - Peer Tutoring Platform</title>
 
     <link rel="stylesheet" href="css/style.css">
 </head>
 
-<body>
+<body
+    data-protected="true"
+    data-role="student"
+>
 
     <nav>
-        <h2>Peer Tutoring</h2>
+        <a href="student-dashboard.html" class="nav-brand">
+            Peer Tutoring
+        </a>
 
-        <div>
-            <a href="index.html">Home</a>
+        <div class="nav-links">
             <a href="student-dashboard.html">Dashboard</a>
             <a href="tutors.html">Find Tutors</a>
+            <a href="schedule.html">Schedule</a>
             <a href="reviews.html">Reviews</a>
-            <a href="login.html">Logout</a>
+            <a href="#" class="logout-link">Logout</a>
         </div>
     </nav>
 
@@ -29,28 +39,90 @@
 
             <h1>Schedule a Tutoring Session</h1>
 
-            <form>
+            <p class="form-description">
+                Choose a tutor and request a date and time for your session.
+            </p>
 
-                <label>Select Tutor</label>
-                <select required>
-                    <option>John Smith</option>
-                    <option>Sarah Johnson</option>
-                    <option>Emily Chen</option>
+            <form id="schedule-form">
+
+                <label for="schedule-tutor">
+                    Select Tutor
+                </label>
+
+                <select
+                    id="schedule-tutor"
+                    name="tutorId"
+                    required
+                >
+                    <option value="">
+                        Select a tutor
+                    </option>
+
+                    <option value="1">
+                        John Smith — Mathematics
+                    </option>
+
+                    <option value="2">
+                        Sarah Johnson — Computer Science
+                    </option>
+
+                    <option value="3">
+                        Emily Chen — Biology
+                    </option>
                 </select>
 
-                <label>Subject</label>
-                <input type="text" placeholder="Enter subject" required>
+                <label for="schedule-subject">
+                    Subject
+                </label>
 
-                <label>Date</label>
-                <input type="date" required>
+                <input
+                    type="text"
+                    id="schedule-subject"
+                    name="subject"
+                    placeholder="Example: Calculus"
+                    required
+                >
 
-                <label>Time</label>
-                <input type="time" required>
+                <label for="schedule-date">
+                    Date
+                </label>
 
-                <label>Additional Notes</label>
-                <textarea rows="5" placeholder="Optional notes..."></textarea>
+                <input
+                    type="date"
+                    id="schedule-date"
+                    name="sessionDate"
+                    required
+                >
 
-                <button class="btn" type="submit">
+                <label for="schedule-time">
+                    Time
+                </label>
+
+                <input
+                    type="time"
+                    id="schedule-time"
+                    name="sessionTime"
+                    required
+                >
+
+                <label for="schedule-notes">
+                    Additional Notes
+                </label>
+
+                <textarea
+                    id="schedule-notes"
+                    name="notes"
+                    rows="5"
+                    placeholder="Describe what you would like help with."
+                ></textarea>
+
+                <p
+                    id="schedule-message"
+                    class="form-message"
+                    aria-live="polite"
+                ></p>
+
+                <button type="submit" class="btn">
                     Request Session
                 </button>
 
