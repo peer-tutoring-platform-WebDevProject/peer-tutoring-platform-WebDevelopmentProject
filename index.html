@@ -3,7 +3,16 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <meta
+        name="description"
+        content="Find peer tutors, schedule tutoring sessions, and improve your academic performance."
+    >
+
     <title>Peer Tutoring Platform</title>
 
     <link rel="stylesheet" href="css/style.css">
@@ -12,9 +21,11 @@
 <body>
 
     <nav>
-        <h2>Peer Tutoring</h2>
+        <a href="index.html" class="nav-brand">
+            Peer Tutoring
+        </a>
 
-        <div>
+        <div class="nav-links">
             <a href="index.html">Home</a>
             <a href="tutors.html">Find Tutors</a>
             <a href="login.html">Login</a>
@@ -23,15 +34,83 @@
     </nav>
 
     <main class="hero">
+
         <h1>Find the Right Peer Tutor</h1>
-        <p>Connect with students who can help you learn, study, and improve.</p>
+
+        <p>
+            Connect with knowledgeable students who can help you understand
+            difficult subjects, prepare for exams, and reach your academic goals.
+        </p>
 
         <div class="buttons">
-            <a href="register.html" class="btn">Get Started</a>
-            <a href="login.html" class="btn secondary">Login</a>
+            <a href="register.html" class="btn">
+                Create an Account
+            </a>
+
+            <a href="login.html" class="btn secondary">
+                Login
+            </a>
         </div>
+
     </main>
 
+    <section class="dashboard-container">
+
+        <h2 class="section-title">How It Works</h2>
+
+        <div class="dashboard-grid">
+
+            <article class="dashboard-card">
+                <h2>1. Create an Account</h2>
+
+                <p>
+                    Register as a student looking for help or as a tutor
+                    interested in helping other students.
+                </p>
+
+                <a href="register.html" class="btn">
+                    Register
+                </a>
+            </article>
+
+            <article class="dashboard-card">
+                <h2>2. Find a Tutor</h2>
+
+                <p>
+                    Browse tutors and search by subject, experience,
+                    availability, and rating.
+                </p>
+
+                <a href="tutors.html" class="btn">
+                    Browse Tutors
+                </a>
+            </article>
+
+            <article class="dashboard-card">
+                <h2>3. Schedule a Session</h2>
+
+                <p>
+                    Choose a tutor, select a date and time, and submit
+                    your tutoring-session request.
+                </p>
+
+                <a href="schedule.html" class="btn">
+                    Schedule
+                </a>
+            </article>
+
+        </div>
+
+    </section>
+
+    <footer>
+        <p>
+            &copy; 2026 Peer Tutoring Platform. All rights reserved.
+        </p>
+    </footer>
+
     <script src="js/script.js"></script>
+
 </body>
+
 </html>
