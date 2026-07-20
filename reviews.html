@@ -3,23 +3,33 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
     <title>Reviews - Peer Tutoring Platform</title>
 
     <link rel="stylesheet" href="css/style.css">
 </head>
 
-<body>
+<body
+    data-protected="true"
+    data-role="student"
+>
 
     <nav>
-        <h2>Peer Tutoring</h2>
+        <a href="student-dashboard.html" class="nav-brand">
+            Peer Tutoring
+        </a>
 
-        <div>
-            <a href="index.html">Home</a>
+        <div class="nav-links">
             <a href="student-dashboard.html">Dashboard</a>
             <a href="tutors.html">Find Tutors</a>
             <a href="schedule.html">Schedule</a>
-            <a href="login.html">Logout</a>
+            <a href="reviews.html">Reviews</a>
+            <a href="#" class="logout-link">Logout</a>
         </div>
     </nav>
 
@@ -29,28 +39,92 @@
 
             <h1>Leave a Review</h1>
 
-            <form>
+            <p class="form-description">
+                Share your experience after completing a tutoring session.
+            </p>
 
-                <label>Select Tutor</label>
-                <select>
-                    <option>John Smith</option>
-                    <option>Sarah Johnson</option>
-                    <option>Emily Chen</option>
+            <form id="review-form">
+
+                <label for="review-tutor">
+                    Select Tutor
+                </label>
+
+                <select
+                    id="review-tutor"
+                    name="tutorId"
+                    required
+                >
+                    <option value="">
+                        Select a tutor
+                    </option>
+
+                    <option value="1">
+                        John Smith
+                    </option>
+
+                    <option value="2">
+                        Sarah Johnson
+                    </option>
+
+                    <option value="3">
+                        Emily Chen
+                    </option>
                 </select>
 
-                <label>Rating</label>
-                <select>
-                    <option>⭐⭐⭐⭐⭐ (5)</option>
-                    <option>⭐⭐⭐⭐ (4)</option>
-                    <option>⭐⭐⭐ (3)</option>
-                    <option>⭐⭐ (2)</option>
-                    <option>⭐ (1)</option>
+                <label for="review-rating">
+                    Rating
+                </label>
+
+                <select
+                    id="review-rating"
+                    name="rating"
+                    required
+                >
+                    <option value="">
+                        Select a rating
+                    </option>
+
+                    <option value="5">
+                        5 — Excellent
+                    </option>
+
+                    <option value="4">
+                        4 — Very Good
+                    </option>
+
+                    <option value="3">
+                        3 — Good
+                    </option>
+
+                    <option value="2">
+                        2 — Fair
+                    </option>
+
+                    <option value="1">
+                        1 — Poor
+                    </option>
                 </select>
 
-                <label>Review</label>
-                <textarea rows="6" placeholder="Write your review..."></textarea>
+                <label for="review-comment">
+                    Review
+                </label>
 
-                <button class="btn">
+                <textarea
+                    id="review-comment"
+                    name="comment"
+                    rows="6"
+                    placeholder="Describe your tutoring experience."
+                    maxlength="1000"
+                    required
+                ></textarea>
+
+                <p
+                    id="review-message"
+                    class="form-message"
+                    aria-live="polite"
+                ></p>
+
+                <button type="submit" class="btn">
                     Submit Review
                 </button>
 
