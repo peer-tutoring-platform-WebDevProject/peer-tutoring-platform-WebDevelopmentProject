@@ -3,7 +3,12 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
     <title>Find Tutors - Peer Tutoring Platform</title>
 
     <link rel="stylesheet" href="css/style.css">
@@ -12,55 +17,153 @@
 <body>
 
     <nav>
-        <h2>Peer Tutoring</h2>
+        <a href="index.html" class="nav-brand">
+            Peer Tutoring
+        </a>
 
-        <div>
+        <div class="nav-links">
             <a href="index.html">Home</a>
             <a href="student-dashboard.html">Dashboard</a>
+            <a href="tutors.html">Find Tutors</a>
             <a href="schedule.html">Schedule</a>
-            <a href="reviews.html">Reviews</a>
-            <a href="login.html">Logout</a>
+            <a href="#" class="logout-link">Logout</a>
         </div>
     </nav>
 
     <main class="dashboard-container">
 
         <h1>Find a Tutor</h1>
-        <p class="dashboard-subtitle">Search for tutors by subject, availability, and rating.</p>
+
+        <p class="dashboard-subtitle">
+            Search for peer tutors by name, subject, experience,
+            or availability.
+        </p>
 
         <div class="search-box">
-            <input type="text" placeholder="Search by subject, like Math or Computer Science">
-            <button class="btn">Search</button>
+
+            <label for="tutor-search" class="visually-hidden">
+                Search tutors
+            </label>
+
+            <input
+                type="search"
+                id="tutor-search"
+                placeholder="Search by name or subject"
+            >
+
+            <button
+                type="button"
+                id="search-tutors-button"
+                class="btn"
+            >
+                Search
+            </button>
+
         </div>
 
-        <section class="tutor-grid">
+        <p
+            id="tutor-message"
+            class="form-message"
+            aria-live="polite"
+        ></p>
 
-            <div class="tutor-card">
+        <section
+            id="tutor-list"
+            class="tutor-grid"
+        >
+
+            <article class="tutor-card">
                 <h2>John Smith</h2>
-                <p><strong>Subject:</strong> Math</p>
-                <p><strong>Experience:</strong> Algebra, Calculus, Statistics</p>
-                <p><strong>Availability:</strong> Mon/Wed/Fri</p>
-                <p><strong>Rating:</strong> ⭐⭐⭐⭐⭐</p>
-                <a href="schedule.html" class="btn">Request Session</a>
-            </div>
 
-            <div class="tutor-card">
+                <p>
+                    <strong>Subject:</strong>
+                    Mathematics
+                </p>
+
+                <p>
+                    <strong>Experience:</strong>
+                    Algebra, Calculus, and Statistics
+                </p>
+
+                <p>
+                    <strong>Availability:</strong>
+                    Monday, Wednesday, and Friday
+                </p>
+
+                <p>
+                    <strong>Rating:</strong>
+                    5.0 / 5
+                </p>
+
+                <a
+                    href="schedule.html?tutor=John%20Smith"
+                    class="btn"
+                >
+                    Request Session
+                </a>
+            </article>
+
+            <article class="tutor-card">
                 <h2>Sarah Johnson</h2>
-                <p><strong>Subject:</strong> Computer Science</p>
-                <p><strong>Experience:</strong> HTML, CSS, JavaScript, Python</p>
-                <p><strong>Availability:</strong> Tue/Thu</p>
-                <p><strong>Rating:</strong> ⭐⭐⭐⭐</p>
-                <a href="schedule.html" class="btn">Request Session</a>
-            </div>
 
-            <div class="tutor-card">
+                <p>
+                    <strong>Subject:</strong>
+                    Computer Science
+                </p>
+
+                <p>
+                    <strong>Experience:</strong>
+                    HTML, CSS, JavaScript, and Python
+                </p>
+
+                <p>
+                    <strong>Availability:</strong>
+                    Tuesday and Thursday
+                </p>
+
+                <p>
+                    <strong>Rating:</strong>
+                    4.0 / 5
+                </p>
+
+                <a
+                    href="schedule.html?tutor=Sarah%20Johnson"
+                    class="btn"
+                >
+                    Request Session
+                </a>
+            </article>
+
+            <article class="tutor-card">
                 <h2>Emily Chen</h2>
-                <p><strong>Subject:</strong> Biology</p>
-                <p><strong>Experience:</strong> Anatomy, Genetics, Lab Reports</p>
-                <p><strong>Availability:</strong> Weekends</p>
-                <p><strong>Rating:</strong> ⭐⭐⭐⭐⭐</p>
-                <a href="schedule.html" class="btn">Request Session</a>
-            </div>
+
+                <p>
+                    <strong>Subject:</strong>
+                    Biology
+                </p>
+
+                <p>
+                    <strong>Experience:</strong>
+                    Anatomy, Genetics, and Lab Reports
+                </p>
+
+                <p>
+                    <strong>Availability:</strong>
+                    Saturday and Sunday
+                </p>
+
+                <p>
+                    <strong>Rating:</strong>
+                    5.0 / 5
+                </p>
+
+                <a
+                    href="schedule.html?tutor=Emily%20Chen"
+                    class="btn"
+                >
+                    Request Session
+                </a>
+            </article>
 
         </section>
 
