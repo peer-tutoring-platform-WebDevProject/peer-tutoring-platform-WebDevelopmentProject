@@ -6,6 +6,8 @@ document.addEventListener("DOMContentLoaded", () => {
     setupLogout();
     protectDashboard();
     displayLoggedInUser();
+    setupSchedule();
+    loadStudentSessions();
 });
 
 function showMessage(elementId, message, type = "error") {
@@ -42,7 +44,6 @@ function setupRegistration() {
                 "register-message",
                 "The passwords do not match."
             );
-
             return;
         }
 
@@ -51,7 +52,6 @@ function setupRegistration() {
                 "register-message",
                 "Password must be at least 6 characters."
             );
-
             return;
         }
 
@@ -76,7 +76,6 @@ function setupRegistration() {
                     "register-message",
                     data.message || "Registration failed."
                 );
-
                 return;
             }
 
@@ -135,7 +134,6 @@ function setupLogin() {
                     "login-message",
                     data.message || "Login failed."
                 );
-
                 return;
             }
 
@@ -226,5 +224,160 @@ function displayLoggedInUser() {
 
     if (user && welcomeName) {
         welcomeName.textContent = user.name;
+    }
+}
+
+function setupSchedule() {
+    const scheduleForm = document.getElementById("schedule-form");
+
+    if (!scheduleForm) {
+        return;
+    }
+
+    scheduleForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        const user = getLoggedInUser();
+
+        if (!user) {
+            window.location.href = "login.html";
+            return;
+        }
+
+        const tutorId =
+            document.getElementById("schedule-tutor").value;
+
+        const subject =
+            document.getElementById("schedule-subject").value.trim();
+
+        const sessionDate =
+            document.getElementById("schedule-date").value;
+
+        const sessionTime =
+            document.getElementById("schedule-time").value;
+
+        const notes =
+            document.getElementById("schedule-notes").value.trim();
+
+        try {
+            const response = await fetch(`${API_URL}/sessions`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    studentId: user.userId,
+                    tutorId,
+                    subject,
+                    sessionDate,
+                    sessionTime,
+                    notes
+                })
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                showMessage(
+                    "schedule-message",
+                    data.message || "Unable to schedule session."
+                );
+                return;
+            }
+
+            showMessage(
+                "schedule-message",
+                "Session scheduled successfully.",
+                "success"
+            );
+
+            setTimeout(() => {
+                window.location.href = "student-dashboard.html";
+            }, 800);
+        } catch (error) {
+            console.error("Schedule request error:", error);
+
+            showMessage(
+                "schedule-message",
+                "Could not connect to the server."
+            );
+        }
+    });
+}
+
+async function loadStudentSessions() {
+    const sessionList =
+        document.getElementById("student-session-list");
+
+    if (!sessionList) {
+        return;
+    }
+
+    const user = getLoggedInUser();
+
+    if (!user) {
+        return;
+    }
+
+    try {
+        const response = await fetch(
+            `${API_URL}/students/${user.userId}/sessions`
+        );
+
+        const sessions = await response.json();
+
+        if (!response.ok) {
+            throw new Error("Unable to load sessions.");
+        }
+
+        if (sessions.length === 0) {
+            return;
+        }
+
+        sessionList.innerHTML = sessions
+            .map((session) => {
+                const date = new Date(
+                    session.session_date
+                ).toLocaleDateString();
+
+                return `
+                    <article class="session-card">
+                        <h3>${session.subject}</h3>
+
+                        <p>
+                            <strong>Tutor:</strong>
+                            ${session.tutor_name}
+                        </p>
+
+                        <p>
+                            <strong>Date:</strong>
+                            ${date}
+                        </p>
+
+                        <p>
+                            <strong>Time:</strong>
+                            ${session.session_time}
+                        </p>
+
+                        <p>
+                            <strong>Status:</strong>
+                            ${session.status || "Pending"}
+                        </p>
+                    </article>
+                `;
+            })
+            .join("");
+    } catch (error) {
+        console.error("Session loading error:", error);
+
+        sessionList.innerHTML = `
+            <article class="session-card empty-state">
+                <h3>Unable to load sessions</h3>
+
+                <p>
+                    Make sure the server and MySQL database are running.
+                </p>
+            </article>
+        `;
     }
 }
