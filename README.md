@@ -1,62 +1,60 @@
-## Setup Instructions
+# Peer Tutoring Platform
 
-### Required Software
+A full-stack web application that connects students with peer tutors. Users can create accounts, search for tutors, manage availability, schedule tutoring sessions, and submit ratings and reviews.
 
-Before running the project, make sure you have the following installed:
+## Features
 
-- **Visual Studio Code**
-- **Node.js** (https://nodejs.org/)
-- **MySQL** (MySQL Server + MySQL Workbench)
-- **Git**
+- Student and tutor registration
+- Secure login and logout
+- Role-based student and tutor dashboards
+- Tutor search and filtering
+- Tutor profiles
+- Availability management
+- Tutoring-session scheduling
+- Ratings and reviews
 
-### Required VS Code Extensions
+## Technologies
 
-Install the following extension:
+- HTML
+- CSS
+- JavaScript
+- Node.js
+- Express.js
+- MySQL
+- REST APIs
 
-- **Live Server**
+## Installation
 
-### Backend Setup
+1. Clone the repository:
 
-Open a terminal inside the `backend` folder and run:
+   git clone https://github.com/peer-tutoring-platform-WebDevProject/peer-tutoring-platform-WebDevelopmentProject.git
 
-```bash
-npm init -y
-npm install express mysql2 cors bcrypt
-```
+2. Enter the project folder:
 
-### Running the Backend
+   cd peer-tutoring-platform-WebDevelopmentProject
 
-Navigate to the `backend` folder and start the server:
+3. Install dependencies:
 
-```bash
-node server.js
-```
+   npm install
 
-### Running the Frontend
+4. Create a `.env` file using `.env.example`.
 
-1. Open the project in Visual Studio Code.
-2. Open `index.html`.
-3. Right-click anywhere inside the file.
-4. Select **Open with Live Server**.
+5. Create the MySQL database and run the provided SQL schema.
 
-The website will open automatically in your browser.
+6. Start the application:
 
-### Windows PowerShell Note
+   npm start
 
-If you receive the error:
+## Environment Variables
 
-```
-npm.ps1 cannot be loaded because running scripts is disabled on this system
-```
+DB_HOST=localhost
+DB_USER=root
+DB_PASSWORD=your_password
+DB_NAME=peer_tutoring_db
+PORT=3000
 
-Either:
+## Authors
 
-- Use **Command Prompt** instead of **PowerShell** in VS Code.
+Anag Venkat and Jacky Chen
 
-or run the following command in **PowerShell as Administrator**:
-
-```powershell
-Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
-```
-
-Then restart VS Code.
+Developed as a full-stack Web Development course project.
