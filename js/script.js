@@ -226,7 +226,7 @@ async function loadTutors() {
             return;
         }
 
-        if (tutors.length === 0) {
+        if (!Array.isArray(tutors) || tutors.length === 0) {
             tutorList.innerHTML =
                 "<p>No tutors are available.</p>";
             return;
@@ -260,11 +260,16 @@ async function loadTutors() {
 
                 <p>
                     <strong>Rating:</strong>
-                    ${tutor.rating || "No ratings yet"}
+                    ${
+                        tutor.rating !== null &&
+                        tutor.rating !== undefined
+                            ? tutor.rating
+                            : "No ratings yet"
+                    }
                 </p>
 
                 <a
-                    href="schedule.html?tutorId=${tutor.user_id}"
+                    href="schedule.html?tutorId=${tutor.tutor_id}"
                     class="btn"
                 >
                     Request Session
@@ -298,6 +303,12 @@ async function loadScheduleTutors() {
             '<option value="">Select a tutor</option>';
 
         if (!response.ok) {
+            console.error("Tutor request failed:", tutors);
+            return;
+        }
+
+        if (!Array.isArray(tutors)) {
+            console.error("Invalid tutor response:", tutors);
             return;
         }
 
@@ -305,7 +316,7 @@ async function loadScheduleTutors() {
             const option =
                 document.createElement("option");
 
-            option.value = tutor.user_id;
+            option.value = tutor.tutor_id;
             option.textContent = tutor.name;
 
             tutorSelect.appendChild(option);
@@ -374,6 +385,25 @@ function setupSchedule() {
             !dateInput ||
             !timeInput
         ) {
+            if (message) {
+                message.textContent =
+                    "One or more form fields are missing.";
+            }
+
+            return;
+        }
+
+        if (
+            !tutorInput.value ||
+            !subjectInput.value ||
+            !dateInput.value ||
+            !timeInput.value
+        ) {
+            if (message) {
+                message.textContent =
+                    "Please complete all required fields.";
+            }
+
             return;
         }
 
@@ -397,17 +427,28 @@ function setupSchedule() {
 
             const data = await response.json();
 
-            if (message) {
-                message.textContent =
-                    data.message || "Session request sent.";
+            if (!response.ok) {
+                if (message) {
+                    message.textContent =
+                        data.message ||
+                        "Unable to schedule session.";
+                }
+
+                return;
             }
 
-            if (response.ok) {
-                setTimeout(() => {
-                    window.location.href =
-                        "student-dashboard.html";
-                }, 1000);
+            if (message) {
+                message.textContent =
+                    data.message ||
+                    "Session scheduled successfully.";
             }
+
+            scheduleForm.reset();
+
+            setTimeout(() => {
+                window.location.href =
+                    "student-dashboard.html";
+            }, 1000);
         } catch (error) {
             console.error("Scheduling error:", error);
 
@@ -447,7 +488,7 @@ async function loadStudentSessions() {
             return;
         }
 
-        if (sessions.length === 0) {
+        if (!Array.isArray(sessions) || sessions.length === 0) {
             sessionList.innerHTML = `
                 <article class="session-card empty-state">
                     <h3>No upcoming sessions</h3>
@@ -474,9 +515,18 @@ async function loadStudentSessions() {
 
             card.className = "session-card";
 
-            const date = new Date(
-                `${session.session_date}T00:00:00`
-            );
+            let formattedDate = session.session_date;
+
+            if (session.session_date) {
+                const date = new Date(
+                    `${session.session_date}T00:00:00`
+                );
+
+                if (!Number.isNaN(date.getTime())) {
+                    formattedDate =
+                        date.toLocaleDateString();
+                }
+            }
 
             card.innerHTML = `
                 <h3>${session.subject}</h3>
@@ -488,7 +538,7 @@ async function loadStudentSessions() {
 
                 <p>
                     <strong>Date:</strong>
-                    ${date.toLocaleDateString()}
+                    ${formattedDate}
                 </p>
 
                 <p>
