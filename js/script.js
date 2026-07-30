@@ -25,11 +25,20 @@ function setupRegistration() {
     registerForm.addEventListener("submit", async (event) => {
         event.preventDefault();
 
-        const name = document.getElementById("name").value;
-        const email = document.getElementById("email").value;
-        const password = document.getElementById("password").value;
-        const role = document.getElementById("role").value;
+        const nameInput = document.getElementById("name");
+        const emailInput = document.getElementById("email");
+        const passwordInput = document.getElementById("password");
+        const roleInput = document.getElementById("role");
         const message = document.getElementById("register-message");
+
+        if (
+            !nameInput ||
+            !emailInput ||
+            !passwordInput ||
+            !roleInput
+        ) {
+            return;
+        }
 
         try {
             const response = await fetch("/api/register", {
@@ -38,17 +47,18 @@ function setupRegistration() {
                     "Content-Type": "application/json"
                 },
                 body: JSON.stringify({
-                    name,
-                    email,
-                    password,
-                    role
+                    name: nameInput.value,
+                    email: emailInput.value,
+                    password: passwordInput.value,
+                    role: roleInput.value
                 })
             });
 
             const data = await response.json();
 
             if (message) {
-                message.textContent = data.message;
+                message.textContent =
+                    data.message || "Registration complete.";
             }
 
             if (response.ok) {
@@ -79,9 +89,18 @@ function setupLogin() {
     loginForm.addEventListener("submit", async (event) => {
         event.preventDefault();
 
-        const email = document.getElementById("email").value;
-        const password = document.getElementById("password").value;
-        const message = document.getElementById("login-message");
+        const emailInput =
+            document.getElementById("login-email");
+
+        const passwordInput =
+            document.getElementById("login-password");
+
+        const message =
+            document.getElementById("login-message");
+
+        if (!emailInput || !passwordInput) {
+            return;
+        }
 
         try {
             const response = await fetch("/api/login", {
@@ -90,8 +109,8 @@ function setupLogin() {
                     "Content-Type": "application/json"
                 },
                 body: JSON.stringify({
-                    email,
-                    password
+                    email: emailInput.value,
+                    password: passwordInput.value
                 })
             });
 
@@ -99,7 +118,8 @@ function setupLogin() {
 
             if (!response.ok) {
                 if (message) {
-                    message.textContent = data.message;
+                    message.textContent =
+                        data.message || "Login failed.";
                 }
 
                 return;
@@ -116,9 +136,11 @@ function setupLogin() {
             );
 
             if (data.user.role === "student") {
-                window.location.href = "student-dashboard.html";
+                window.location.href =
+                    "student-dashboard.html";
             } else {
-                window.location.href = "tutor-dashboard.html";
+                window.location.href =
+                    "tutor-dashboard.html";
             }
         } catch (error) {
             console.error("Login error:", error);
@@ -132,7 +154,8 @@ function setupLogin() {
 
 // Logout
 function setupLogout() {
-    const logoutLinks = document.querySelectorAll(".logout-link");
+    const logoutLinks =
+        document.querySelectorAll(".logout-link");
 
     logoutLinks.forEach((link) => {
         link.addEventListener("click", (event) => {
@@ -146,11 +169,9 @@ function setupLogout() {
     });
 }
 
-// Protect student and tutor pages
+// Protect dashboard pages
 function protectDashboard() {
-    const protectedPage = document.body.dataset.protected;
-
-    if (protectedPage !== "true") {
+    if (document.body.dataset.protected !== "true") {
         return;
     }
 
@@ -165,16 +186,20 @@ function protectDashboard() {
 
     if (requiredRole && user.role !== requiredRole) {
         if (user.role === "student") {
-            window.location.href = "student-dashboard.html";
+            window.location.href =
+                "student-dashboard.html";
         } else {
-            window.location.href = "tutor-dashboard.html";
+            window.location.href =
+                "tutor-dashboard.html";
         }
     }
 }
 
 // Display logged-in user's name
 function displayLoggedInUser() {
-    const welcomeName = document.getElementById("welcome-name");
+    const welcomeName =
+        document.getElementById("welcome-name");
+
     const user = getLoggedInUser();
 
     if (welcomeName && user) {
@@ -182,9 +207,10 @@ function displayLoggedInUser() {
     }
 }
 
-// Load tutors onto tutors page
+// Load tutors on tutors page
 async function loadTutors() {
-    const tutorList = document.getElementById("tutor-list");
+    const tutorList =
+        document.getElementById("tutor-list");
 
     if (!tutorList) {
         return;
@@ -194,32 +220,49 @@ async function loadTutors() {
         const response = await fetch("/api/tutors");
         const tutors = await response.json();
 
-        tutorList.innerHTML = "";
-
-        if (!response.ok || tutors.length === 0) {
-            tutorList.innerHTML = "<p>No tutors are available.</p>";
+        if (!response.ok) {
+            tutorList.innerHTML =
+                "<p>Unable to load tutors.</p>";
             return;
         }
 
+        if (tutors.length === 0) {
+            tutorList.innerHTML =
+                "<p>No tutors are available.</p>";
+            return;
+        }
+
+        tutorList.innerHTML = "";
+
         tutors.forEach((tutor) => {
-            const card = document.createElement("article");
+            const card =
+                document.createElement("article");
 
             card.className = "tutor-card";
 
             card.innerHTML = `
                 <h2>${tutor.name}</h2>
-                <p><strong>Subject:</strong> ${
-                    tutor.subject || "Not provided"
-                }</p>
-                <p><strong>Experience:</strong> ${
-                    tutor.experience || "Not provided"
-                }</p>
-                <p><strong>Availability:</strong> ${
-                    tutor.availability || "Not provided"
-                }</p>
-                <p><strong>Rating:</strong> ${
-                    tutor.rating || "No ratings yet"
-                }</p>
+
+                <p>
+                    <strong>Subject:</strong>
+                    ${tutor.subject || "Not provided"}
+                </p>
+
+                <p>
+                    <strong>Experience:</strong>
+                    ${tutor.experience || "Not provided"}
+                </p>
+
+                <p>
+                    <strong>Availability:</strong>
+                    ${tutor.availability || "Not provided"}
+                </p>
+
+                <p>
+                    <strong>Rating:</strong>
+                    ${tutor.rating || "No ratings yet"}
+                </p>
+
                 <a
                     href="schedule.html?tutorId=${tutor.user_id}"
                     class="btn"
@@ -231,14 +274,17 @@ async function loadTutors() {
             tutorList.appendChild(card);
         });
     } catch (error) {
-        console.error("Unable to load tutors:", error);
-        tutorList.innerHTML = "<p>Unable to load tutors.</p>";
+        console.error("Tutor loading error:", error);
+
+        tutorList.innerHTML =
+            "<p>Unable to load tutors.</p>";
     }
 }
 
 // Load tutors into schedule dropdown
 async function loadScheduleTutors() {
-    const tutorSelect = document.getElementById("schedule-tutor");
+    const tutorSelect =
+        document.getElementById("schedule-tutor");
 
     if (!tutorSelect) {
         return;
@@ -252,12 +298,12 @@ async function loadScheduleTutors() {
             '<option value="">Select a tutor</option>';
 
         if (!response.ok) {
-            console.error("Tutor request failed:", tutors);
             return;
         }
 
         tutors.forEach((tutor) => {
-            const option = document.createElement("option");
+            const option =
+                document.createElement("option");
 
             option.value = tutor.user_id;
             option.textContent = tutor.name;
@@ -265,23 +311,27 @@ async function loadScheduleTutors() {
             tutorSelect.appendChild(option);
         });
 
-        const parameters = new URLSearchParams(
-            window.location.search
-        );
+        const parameters =
+            new URLSearchParams(window.location.search);
 
-        const selectedTutorId = parameters.get("tutorId");
+        const selectedTutorId =
+            parameters.get("tutorId");
 
         if (selectedTutorId) {
             tutorSelect.value = selectedTutorId;
         }
     } catch (error) {
-        console.error("Unable to load schedule tutors:", error);
+        console.error(
+            "Schedule tutor loading error:",
+            error
+        );
     }
 }
 
-// Schedule tutoring session
+// Schedule a tutoring session
 function setupSchedule() {
-    const scheduleForm = document.getElementById("schedule-form");
+    const scheduleForm =
+        document.getElementById("schedule-form");
 
     if (!scheduleForm) {
         return;
@@ -291,7 +341,8 @@ function setupSchedule() {
         event.preventDefault();
 
         const user = getLoggedInUser();
-        const message = document.getElementById("schedule-message");
+        const message =
+            document.getElementById("schedule-message");
 
         if (!user || user.role !== "student") {
             if (message) {
@@ -302,20 +353,29 @@ function setupSchedule() {
             return;
         }
 
-        const tutorId =
-            document.getElementById("schedule-tutor").value;
+        const tutorInput =
+            document.getElementById("schedule-tutor");
 
-        const subject =
-            document.getElementById("schedule-subject").value;
+        const subjectInput =
+            document.getElementById("schedule-subject");
 
-        const sessionDate =
-            document.getElementById("schedule-date").value;
+        const dateInput =
+            document.getElementById("schedule-date");
 
-        const sessionTime =
-            document.getElementById("schedule-time").value;
+        const timeInput =
+            document.getElementById("schedule-time");
 
-        const notes =
-            document.getElementById("schedule-notes").value;
+        const notesInput =
+            document.getElementById("schedule-notes");
+
+        if (
+            !tutorInput ||
+            !subjectInput ||
+            !dateInput ||
+            !timeInput
+        ) {
+            return;
+        }
 
         try {
             const response = await fetch("/api/sessions", {
@@ -325,18 +385,21 @@ function setupSchedule() {
                 },
                 body: JSON.stringify({
                     studentId: user.userId,
-                    tutorId,
-                    subject,
-                    sessionDate,
-                    sessionTime,
-                    notes
+                    tutorId: tutorInput.value,
+                    subject: subjectInput.value,
+                    sessionDate: dateInput.value,
+                    sessionTime: timeInput.value,
+                    notes: notesInput
+                        ? notesInput.value
+                        : ""
                 })
             });
 
             const data = await response.json();
 
             if (message) {
-                message.textContent = data.message;
+                message.textContent =
+                    data.message || "Session request sent.";
             }
 
             if (response.ok) {
@@ -356,11 +419,10 @@ function setupSchedule() {
     });
 }
 
-// Load scheduled sessions on student dashboard
+// Load student sessions
 async function loadStudentSessions() {
-    const sessionList = document.getElementById(
-        "student-session-list"
-    );
+    const sessionList =
+        document.getElementById("student-session-list");
 
     if (!sessionList) {
         return;
@@ -389,10 +451,12 @@ async function loadStudentSessions() {
             sessionList.innerHTML = `
                 <article class="session-card empty-state">
                     <h3>No upcoming sessions</h3>
+
                     <p>
                         You have not scheduled any tutoring
                         sessions yet.
                     </p>
+
                     <a href="schedule.html" class="btn">
                         Schedule a Session
                     </a>
@@ -405,7 +469,8 @@ async function loadStudentSessions() {
         sessionList.innerHTML = "";
 
         sessions.forEach((session) => {
-            const card = document.createElement("article");
+            const card =
+                document.createElement("article");
 
             card.className = "session-card";
 
@@ -415,18 +480,22 @@ async function loadStudentSessions() {
 
             card.innerHTML = `
                 <h3>${session.subject}</h3>
+
                 <p>
                     <strong>Tutor:</strong>
                     ${session.tutor_name}
                 </p>
+
                 <p>
                     <strong>Date:</strong>
                     ${date.toLocaleDateString()}
                 </p>
+
                 <p>
                     <strong>Time:</strong>
                     ${session.session_time}
                 </p>
+
                 <p>
                     <strong>Status:</strong>
                     ${session.status}
@@ -436,7 +505,7 @@ async function loadStudentSessions() {
             sessionList.appendChild(card);
         });
     } catch (error) {
-        console.error("Unable to load sessions:", error);
+        console.error("Session loading error:", error);
 
         sessionList.innerHTML =
             "<p>Unable to load sessions.</p>";
