@@ -3,136 +3,75 @@
 
 <head>
     <meta charset="UTF-8">
-
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0"
-    >
-
-    <title>Schedule Session - Peer Tutoring Platform</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Schedule Session</title>
 
     <link rel="stylesheet" href="css/style.css">
 </head>
 
-<body
-    data-protected="true"
-    data-role="student"
+<body data-protected="true" data-role="student">
+
+<nav>
+    <a href="student-dashboard.html">Dashboard</a>
+    <a href="tutors.html">Tutors</a>
+    <a href="reviews.html">Reviews</a>
+    <a href="#" class="logout-link">Logout</a>
+</nav>
+
+<main class="form-container">
+
+<h1>Schedule a Tutoring Session</h1>
+
+<form id="schedule-form">
+
+<label for="schedule-tutor">Tutor</label>
+
+<select id="schedule-tutor" required>
+    <option value="">Select a tutor</option>
+</select>
+
+<label for="schedule-subject">Subject</label>
+
+<input
+    type="text"
+    id="schedule-subject"
+    required
 >
 
-    <nav>
-        <a href="student-dashboard.html" class="nav-brand">
-            Peer Tutoring
-        </a>
+<label for="schedule-date">Date</label>
 
-        <div class="nav-links">
-            <a href="student-dashboard.html">Dashboard</a>
-            <a href="tutors.html">Find Tutors</a>
-            <a href="schedule.html">Schedule</a>
-            <a href="reviews.html">Reviews</a>
-            <a href="#" class="logout-link">Logout</a>
-        </div>
-    </nav>
+<input
+    type="date"
+    id="schedule-date"
+    required
+>
 
-    <main class="form-container">
+<label for="schedule-time">Time</label>
 
-        <div class="form-card">
+<input
+    type="time"
+    id="schedule-time"
+    required
+>
 
-            <h1>Schedule a Tutoring Session</h1>
+<label for="schedule-notes">Notes</label>
 
-            <p class="form-description">
-                Choose a tutor and request a date and time for your session.
-            </p>
+<textarea
+    id="schedule-notes"
+    rows="4"
+></textarea>
 
-            <form id="schedule-form">
+<button type="submit">
+    Schedule Session
+</button>
 
-                <label for="schedule-tutor">
-                    Select Tutor
-                </label>
+<p id="schedule-message"></p>
 
-                <select
-                    id="schedule-tutor"
-                    name="tutorId"
-                    required
-                >
-                    <option value="">
-                        Select a tutor
-                    </option>
+</form>
 
-                    <option value="1">
-                        John Smith — Mathematics
-                    </option>
+</main>
 
-                    <option value="2">
-                        Sarah Johnson — Computer Science
-                    </option>
-
-                    <option value="3">
-                        Emily Chen — Biology
-                    </option>
-                </select>
-
-                <label for="schedule-subject">
-                    Subject
-                </label>
-
-                <input
-                    type="text"
-                    id="schedule-subject"
-                    name="subject"
-                    placeholder="Example: Calculus"
-                    required
-                >
-
-                <label for="schedule-date">
-                    Date
-                </label>
-
-                <input
-                    type="date"
-                    id="schedule-date"
-                    name="sessionDate"
-                    required
-                >
-
-                <label for="schedule-time">
-                    Time
-                </label>
-
-                <input
-                    type="time"
-                    id="schedule-time"
-                    name="sessionTime"
-                    required
-                >
-
-                <label for="schedule-notes">
-                    Additional Notes
-                </label>
-
-                <textarea
-                    id="schedule-notes"
-                    name="notes"
-                    rows="5"
-                    placeholder="Describe what you would like help with."
-                ></textarea>
-
-                <p
-                    id="schedule-message"
-                    class="form-message"
-                    aria-live="polite"
-                ></p>
-
-                <button type="submit" class="btn">
-                    Request Session
-                </button>
-
-            </form>
-
-        </div>
-
-    </main>
-
-    <script src="js/script.js"></script>
+<script src="js/script.js"></script>
 
 </body>
 
