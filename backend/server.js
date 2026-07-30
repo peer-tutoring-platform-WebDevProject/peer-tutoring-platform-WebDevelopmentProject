@@ -1,133 +1,162 @@
-require("dotenv").config({ path: __dirname + "/.env" });
-
-const path = require("path");
 const express = require("express");
-const cors = require("cors");
-const bcrypt = require("bcrypt");
-const db = require("./db");
+const path = require("path");
+const mysql = require("mysql2");
 
 const app = express();
+const PORT = 3000;
 
-app.use(cors());
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
-
-app.use(express.static(path.join(__dirname, "..")));
-
-app.get("/api/status", (req, res) => {
-    res.json({
-        message: "Peer Tutoring backend is running"
-    });
+const db = mysql.createConnection({
+    host: "localhost",
+    user: "root",
+    password: "",
+    database: "peer_tutoring_db"
 });
 
-// Register user
-app.post("/api/register", async (req, res) => {
-    try {
-        const { name, email, password, role } = req.body;
+db.connect((error) => {
+    if (error) {
+        console.error("Database connection failed:", error);
+        return;
+    }
 
-        if (!name || !email || !password || !role) {
-            return res.status(400).json({
-                message: "All fields are required."
-            });
-        }
+    console.log("Connected to MySQL database.");
+});
 
-        const normalizedEmail = email.trim().toLowerCase();
-        const normalizedRole = role.trim().toLowerCase();
+app.use(express.json());
 
-        if (!["student", "tutor"].includes(normalizedRole)) {
-            return res.status(400).json({
-                message: "Role must be student or tutor."
-            });
-        }
+app.use(
+    express.urlencoded({
+        extended: true
+    })
+);
 
-        const checkUserSql = `
-            SELECT user_id
-            FROM users
-            WHERE email = ?
-        `;
+app.use(
+    express.static(
+        path.join(__dirname, "..")
+    )
+);
 
-        db.query(
-            checkUserSql,
-            [normalizedEmail],
-            async (checkError, users) => {
-                if (checkError) {
-                    console.error(checkError);
+// Register
+app.post("/api/register", (req, res) => {
+    const {
+        name,
+        email,
+        password,
+        role
+    } = req.body;
 
-                    return res.status(500).json({
-                        message: "Unable to check account."
-                    });
-                }
-
-                if (users.length > 0) {
-                    return res.status(409).json({
-                        message: "An account with this email already exists."
-                    });
-                }
-
-                const hashedPassword = await bcrypt.hash(password, 10);
-
-                const insertUserSql = `
-                    INSERT INTO users
-                    (name, email, password, role)
-                    VALUES (?, ?, ?, ?)
-                `;
-
-                db.query(
-                    insertUserSql,
-                    [
-                        name.trim(),
-                        normalizedEmail,
-                        hashedPassword,
-                        normalizedRole
-                    ],
-                    (insertError, result) => {
-                        if (insertError) {
-                            console.error(insertError);
-
-                            return res.status(500).json({
-                                message: "Registration failed."
-                            });
-                        }
-
-                        if (normalizedRole === "tutor") {
-                            const tutorProfileSql = `
-                                INSERT INTO tutorprofiles (user_id)
-                                VALUES (?)
-                            `;
-
-                            db.query(
-                                tutorProfileSql,
-                                [result.insertId],
-                                (profileError) => {
-                                    if (profileError) {
-                                        console.error(
-                                            "Tutor profile error:",
-                                            profileError
-                                        );
-                                    }
-                                }
-                            );
-                        }
-
-                        return res.status(201).json({
-                            message: "Account created successfully."
-                        });
-                    }
-                );
-            }
-        );
-    } catch (error) {
-        console.error(error);
-
-        return res.status(500).json({
-            message: "Server error."
+    if (!name || !email || !password || !role) {
+        return res.status(400).json({
+            message: "All fields are required."
         });
     }
+
+    const checkUserQuery = `
+        SELECT user_id
+        FROM users
+        WHERE email = ?
+    `;
+
+    db.query(
+        checkUserQuery,
+        [email],
+        (checkError, existingUsers) => {
+            if (checkError) {
+                console.error(
+                    "Registration check error:",
+                    checkError
+                );
+
+                return res.status(500).json({
+                    message: "Unable to register."
+                });
+            }
+
+            if (existingUsers.length > 0) {
+                return res.status(409).json({
+                    message:
+                        "An account with this email already exists."
+                });
+            }
+
+            const insertUserQuery = `
+                INSERT INTO users
+                (
+                    name,
+                    email,
+                    password,
+                    role
+                )
+                VALUES (?, ?, ?, ?)
+            `;
+
+            db.query(
+                insertUserQuery,
+                [name, email, password, role],
+                (insertError, result) => {
+                    if (insertError) {
+                        console.error(
+                            "Registration error:",
+                            insertError
+                        );
+
+                        return res.status(500).json({
+                            message: "Unable to register."
+                        });
+                    }
+
+                    if (role !== "tutor") {
+                        return res.status(201).json({
+                            message:
+                                "Registration successful."
+                        });
+                    }
+
+                    const insertTutorProfileQuery = `
+                        INSERT INTO tutorprofiles
+                        (
+                            user_id,
+                            subject,
+                            experience,
+                            availability,
+                            rating
+                        )
+                        VALUES (?, NULL, NULL, NULL, 0)
+                    `;
+
+                    db.query(
+                        insertTutorProfileQuery,
+                        [result.insertId],
+                        (profileError) => {
+                            if (profileError) {
+                                console.error(
+                                    "Tutor profile creation error:",
+                                    profileError
+                                );
+
+                                return res.status(500).json({
+                                    message:
+                                        "User was created, but the tutor profile could not be created."
+                                });
+                            }
+
+                            return res.status(201).json({
+                                message:
+                                    "Registration successful."
+                            });
+                        }
+                    );
+                }
+            );
+        }
+    );
 });
 
 // Login
 app.post("/api/login", (req, res) => {
-    const { email, password } = req.body;
+    const {
+        email,
+        password
+    } = req.body;
 
     if (!email || !password) {
         return res.status(400).json({
@@ -135,42 +164,37 @@ app.post("/api/login", (req, res) => {
         });
     }
 
-    const sql = `
-        SELECT user_id, name, email, password, role
+    const query = `
+        SELECT
+            user_id,
+            name,
+            email,
+            role
         FROM users
         WHERE email = ?
+        AND password = ?
     `;
 
     db.query(
-        sql,
-        [email.trim().toLowerCase()],
-        async (error, users) => {
+        query,
+        [email, password],
+        (error, results) => {
             if (error) {
-                console.error(error);
+                console.error("Login error:", error);
 
                 return res.status(500).json({
-                    message: "Login failed."
+                    message: "Unable to log in."
                 });
             }
 
-            if (users.length === 0) {
+            if (results.length === 0) {
                 return res.status(401).json({
-                    message: "Incorrect email or password."
+                    message:
+                        "Incorrect email or password."
                 });
             }
 
-            const user = users[0];
-
-            const passwordMatches = await bcrypt.compare(
-                password,
-                user.password
-            );
-
-            if (!passwordMatches) {
-                return res.status(401).json({
-                    message: "Incorrect email or password."
-                });
-            }
+            const user = results[0];
 
             return res.json({
                 message: "Login successful.",
@@ -185,10 +209,11 @@ app.post("/api/login", (req, res) => {
     );
 });
 
-// Get all tutors
+// Load tutors
 app.get("/api/tutors", (req, res) => {
-    const sql = `
+    const query = `
         SELECT
+            tp.tutor_id,
             u.user_id,
             u.name,
             u.email,
@@ -197,22 +222,22 @@ app.get("/api/tutors", (req, res) => {
             tp.availability,
             tp.rating
         FROM users u
-        LEFT JOIN tutorprofiles tp
+        INNER JOIN tutorprofiles tp
             ON u.user_id = tp.user_id
         WHERE u.role = 'tutor'
         ORDER BY u.name
     `;
 
-    db.query(sql, (error, tutors) => {
+    db.query(query, (error, results) => {
         if (error) {
-            console.error("Tutor lookup error:", error);
+            console.error("Tutor loading error:", error);
 
             return res.status(500).json({
                 message: "Unable to load tutors."
             });
         }
 
-        return res.json(tutors);
+        return res.json(results);
     });
 });
 
@@ -235,93 +260,136 @@ app.post("/api/sessions", (req, res) => {
         !sessionTime
     ) {
         return res.status(400).json({
-            message: "Please complete all required fields."
+            message: "All required fields must be completed."
         });
     }
 
-    const sql = `
-        INSERT INTO sessions
-        (
-            student_id,
-            tutor_id,
-            subject,
-            session_date,
-            session_time,
-            notes
-        )
-        VALUES (?, ?, ?, ?, ?, ?)
+    const checkTutorQuery = `
+        SELECT tutor_id
+        FROM tutorprofiles
+        WHERE tutor_id = ?
     `;
 
     db.query(
-        sql,
-        [
-            studentId,
-            tutorId,
-            subject,
-            sessionDate,
-            sessionTime,
-            notes || null
-        ],
-        (error, result) => {
-            if (error) {
-                console.error("Scheduling error:", error);
+        checkTutorQuery,
+        [tutorId],
+        (checkError, tutorResults) => {
+            if (checkError) {
+                console.error(
+                    "Tutor validation error:",
+                    checkError
+                );
 
                 return res.status(500).json({
-                    message: "Unable to schedule session."
+                    message:
+                        "Unable to validate the selected tutor."
                 });
             }
 
-            return res.status(201).json({
-                message: "Session scheduled successfully.",
-                sessionId: result.insertId
-            });
+            if (tutorResults.length === 0) {
+                return res.status(400).json({
+                    message:
+                        "The selected tutor does not exist."
+                });
+            }
+
+            const insertSessionQuery = `
+                INSERT INTO sessions
+                (
+                    student_id,
+                    tutor_id,
+                    subject,
+                    session_date,
+                    session_time,
+                    notes
+                )
+                VALUES (?, ?, ?, ?, ?, ?)
+            `;
+
+            db.query(
+                insertSessionQuery,
+                [
+                    studentId,
+                    tutorId,
+                    subject,
+                    sessionDate,
+                    sessionTime,
+                    notes || null
+                ],
+                (insertError, result) => {
+                    if (insertError) {
+                        console.error(
+                            "Scheduling error:",
+                            insertError
+                        );
+
+                        return res.status(500).json({
+                            message:
+                                "Unable to schedule session."
+                        });
+                    }
+
+                    return res.status(201).json({
+                        message:
+                            "Session scheduled successfully.",
+                        sessionId: result.insertId
+                    });
+                }
+            );
         }
     );
 });
 
-// Get student sessions
-app.get("/api/students/:studentId/sessions", (req, res) => {
-    const sql = `
-        SELECT
-            s.session_id,
-            s.subject,
-            s.session_date,
-            s.session_time,
-            s.status,
-            s.notes,
-            u.name AS tutor_name
-        FROM sessions s
-        INNER JOIN users u
-            ON s.tutor_id = u.user_id
-        WHERE s.student_id = ?
-        ORDER BY s.session_date, s.session_time
-    `;
+// Load a student's sessions
+app.get(
+    "/api/students/:studentId/sessions",
+    (req, res) => {
+        const studentId = req.params.studentId;
 
-    db.query(
-        sql,
-        [req.params.studentId],
-        (error, sessions) => {
-            if (error) {
-                console.error("Session lookup error:", error);
+        const query = `
+            SELECT
+                s.session_id,
+                s.subject,
+                s.session_date,
+                s.session_time,
+                s.notes,
+                s.status,
+                u.name AS tutor_name
+            FROM sessions s
+            INNER JOIN tutorprofiles tp
+                ON s.tutor_id = tp.tutor_id
+            INNER JOIN users u
+                ON tp.user_id = u.user_id
+            WHERE s.student_id = ?
+            ORDER BY
+                s.session_date ASC,
+                s.session_time ASC
+        `;
 
-                return res.status(500).json({
-                    message: "Unable to load sessions."
-                });
+        db.query(
+            query,
+            [studentId],
+            (error, results) => {
+                if (error) {
+                    console.error(
+                        "Student session loading error:",
+                        error
+                    );
+
+                    return res.status(500).json({
+                        message:
+                            "Unable to load sessions."
+                    });
+                }
+
+                return res.json(results);
             }
-
-            return res.json(sessions);
-        }
-    );
-});
-
-app.get("/", (req, res) => {
-    res.sendFile(
-        path.join(__dirname, "..", "index.html")
-    );
-});
-
-const PORT = process.env.PORT || 3000;
+        );
+    }
+);
 
 app.listen(PORT, () => {
-    console.log(`Server running at http://localhost:${PORT}`);
+    console.log(
+        `Server running at http://localhost:${PORT}`
+    );
 });
