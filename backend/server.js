@@ -15,10 +15,12 @@ app.use(express.urlencoded({ extended: true }));
 app.use(express.static(path.join(__dirname, "..")));
 
 app.get("/api/status", (req, res) => {
-    res.json({ message: "Peer Tutoring backend is running" });
+    res.json({
+        message: "Peer Tutoring backend is running"
+    });
 });
 
-// Register a new user
+// Register user
 app.post("/api/register", async (req, res) => {
     try {
         const { name, email, password, role } = req.body;
@@ -38,21 +40,18 @@ app.post("/api/register", async (req, res) => {
             });
         }
 
-        if (password.length < 6) {
-            return res.status(400).json({
-                message: "Password must be at least 6 characters."
-            });
-        }
-
-        const checkUserSql =
-            "SELECT user_id FROM users WHERE email = ?";
+        const checkUserSql = `
+            SELECT user_id
+            FROM users
+            WHERE email = ?
+        `;
 
         db.query(
             checkUserSql,
             [normalizedEmail],
             async (checkError, users) => {
                 if (checkError) {
-                    console.error("User lookup error:", checkError);
+                    console.error(checkError);
 
                     return res.status(500).json({
                         message: "Unable to check account."
@@ -61,18 +60,15 @@ app.post("/api/register", async (req, res) => {
 
                 if (users.length > 0) {
                     return res.status(409).json({
-                        message:
-                            "An account with this email already exists."
+                        message: "An account with this email already exists."
                     });
                 }
 
-                const hashedPassword = await bcrypt.hash(
-                    password,
-                    10
-                );
+                const hashedPassword = await bcrypt.hash(password, 10);
 
                 const insertUserSql = `
-                    INSERT INTO users (name, email, password, role)
+                    INSERT INTO users
+                    (name, email, password, role)
                     VALUES (?, ?, ?, ?)
                 `;
 
@@ -86,10 +82,7 @@ app.post("/api/register", async (req, res) => {
                     ],
                     (insertError, result) => {
                         if (insertError) {
-                            console.error(
-                                "Registration error:",
-                                insertError
-                            );
+                            console.error(insertError);
 
                             return res.status(500).json({
                                 message: "Registration failed."
@@ -98,7 +91,7 @@ app.post("/api/register", async (req, res) => {
 
                         if (normalizedRole === "tutor") {
                             const tutorProfileSql = `
-                                INSERT INTO tutor_profiles (user_id)
+                                INSERT INTO tutorprofiles (user_id)
                                 VALUES (?)
                             `;
 
@@ -117,15 +110,14 @@ app.post("/api/register", async (req, res) => {
                         }
 
                         return res.status(201).json({
-                            message:
-                                "Account created successfully."
+                            message: "Account created successfully."
                         });
                     }
                 );
             }
         );
     } catch (error) {
-        console.error("Register route error:", error);
+        console.error(error);
 
         return res.status(500).json({
             message: "Server error."
@@ -143,55 +135,57 @@ app.post("/api/login", (req, res) => {
         });
     }
 
-    const normalizedEmail = email.trim().toLowerCase();
-
     const sql = `
         SELECT user_id, name, email, password, role
         FROM users
         WHERE email = ?
     `;
 
-    db.query(sql, [normalizedEmail], async (error, users) => {
-        if (error) {
-            console.error("Login database error:", error);
+    db.query(
+        sql,
+        [email.trim().toLowerCase()],
+        async (error, users) => {
+            if (error) {
+                console.error(error);
 
-            return res.status(500).json({
-                message: "Login failed."
-            });
-        }
-
-        if (users.length === 0) {
-            return res.status(401).json({
-                message: "Incorrect email or password."
-            });
-        }
-
-        const user = users[0];
-
-        const passwordMatches = await bcrypt.compare(
-            password,
-            user.password
-        );
-
-        if (!passwordMatches) {
-            return res.status(401).json({
-                message: "Incorrect email or password."
-            });
-        }
-
-        return res.json({
-            message: "Login successful.",
-            user: {
-                userId: user.user_id,
-                name: user.name,
-                email: user.email,
-                role: user.role
+                return res.status(500).json({
+                    message: "Login failed."
+                });
             }
-        });
-    });
+
+            if (users.length === 0) {
+                return res.status(401).json({
+                    message: "Incorrect email or password."
+                });
+            }
+
+            const user = users[0];
+
+            const passwordMatches = await bcrypt.compare(
+                password,
+                user.password
+            );
+
+            if (!passwordMatches) {
+                return res.status(401).json({
+                    message: "Incorrect email or password."
+                });
+            }
+
+            return res.json({
+                message: "Login successful.",
+                user: {
+                    userId: user.user_id,
+                    name: user.name,
+                    email: user.email,
+                    role: user.role
+                }
+            });
+        }
+    );
 });
 
-// Return all tutors
+// Get all tutors
 app.get("/api/tutors", (req, res) => {
     const sql = `
         SELECT
@@ -203,7 +197,7 @@ app.get("/api/tutors", (req, res) => {
             tp.availability,
             tp.rating
         FROM users u
-        LEFT JOIN tutor_profiles tp
+        LEFT JOIN tutorprofiles tp
             ON u.user_id = tp.user_id
         WHERE u.role = 'tutor'
         ORDER BY u.name
@@ -222,7 +216,7 @@ app.get("/api/tutors", (req, res) => {
     });
 });
 
-// Save a scheduled session
+// Schedule a session
 app.post("/api/sessions", (req, res) => {
     const {
         studentId,
@@ -285,10 +279,8 @@ app.post("/api/sessions", (req, res) => {
     );
 });
 
-// Return sessions for the logged-in student
+// Get student sessions
 app.get("/api/students/:studentId/sessions", (req, res) => {
-    const studentId = req.params.studentId;
-
     const sql = `
         SELECT
             s.session_id,
@@ -305,21 +297,27 @@ app.get("/api/students/:studentId/sessions", (req, res) => {
         ORDER BY s.session_date, s.session_time
     `;
 
-    db.query(sql, [studentId], (error, sessions) => {
-        if (error) {
-            console.error("Session lookup error:", error);
+    db.query(
+        sql,
+        [req.params.studentId],
+        (error, sessions) => {
+            if (error) {
+                console.error("Session lookup error:", error);
 
-            return res.status(500).json({
-                message: "Unable to load sessions."
-            });
+                return res.status(500).json({
+                    message: "Unable to load sessions."
+                });
+            }
+
+            return res.json(sessions);
         }
-
-        return res.json(sessions);
-    });
+    );
 });
 
 app.get("/", (req, res) => {
-    res.sendFile(path.join(__dirname, "..", "index.html"));
+    res.sendFile(
+        path.join(__dirname, "..", "index.html")
+    );
 });
 
 const PORT = process.env.PORT || 3000;
