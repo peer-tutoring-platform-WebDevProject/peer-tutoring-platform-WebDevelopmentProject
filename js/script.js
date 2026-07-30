@@ -1,27 +1,20 @@
-const API_URL = "http://localhost:3000/api";
+function getLoggedInUser() {
+    const savedUser =
+        localStorage.getItem("loggedInUser") ||
+        localStorage.getItem("user");
 
-document.addEventListener("DOMContentLoaded", () => {
-    setupRegistration();
-    setupLogin();
-    setupLogout();
-    protectDashboard();
-    displayLoggedInUser();
-    setupSchedule();
-    loadStudentSessions();
-});
-
-function showMessage(elementId, message, type = "error") {
-    const messageElement = document.getElementById(elementId);
-
-    if (!messageElement) {
-        alert(message);
-        return;
+    if (!savedUser) {
+        return null;
     }
 
-    messageElement.textContent = message;
-    messageElement.className = `form-message ${type}`;
+    try {
+        return JSON.parse(savedUser);
+    } catch (error) {
+        return null;
+    }
 }
 
+// Registration
 function setupRegistration() {
     const registerForm = document.getElementById("register-form");
 
@@ -32,31 +25,14 @@ function setupRegistration() {
     registerForm.addEventListener("submit", async (event) => {
         event.preventDefault();
 
-        const name = document.getElementById("fullname").value.trim();
-        const email = document.getElementById("register-email").value.trim();
-        const password = document.getElementById("register-password").value;
-        const confirmPassword =
-            document.getElementById("confirm-password").value;
+        const name = document.getElementById("name").value;
+        const email = document.getElementById("email").value;
+        const password = document.getElementById("password").value;
         const role = document.getElementById("role").value;
-
-        if (password !== confirmPassword) {
-            showMessage(
-                "register-message",
-                "The passwords do not match."
-            );
-            return;
-        }
-
-        if (password.length < 6) {
-            showMessage(
-                "register-message",
-                "Password must be at least 6 characters."
-            );
-            return;
-        }
+        const message = document.getElementById("register-message");
 
         try {
-            const response = await fetch(`${API_URL}/register`, {
+            const response = await fetch("/api/register", {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json"
@@ -71,36 +47,28 @@ function setupRegistration() {
 
             const data = await response.json();
 
-            if (!response.ok) {
-                showMessage(
-                    "register-message",
-                    data.message || "Registration failed."
-                );
-                return;
+            if (message) {
+                message.textContent = data.message;
             }
 
-            showMessage(
-                "register-message",
-                "Account created. Redirecting to login...",
-                "success"
-            );
+            if (response.ok) {
+                registerForm.reset();
 
-            registerForm.reset();
-
-            setTimeout(() => {
-                window.location.href = "login.html";
-            }, 1200);
+                setTimeout(() => {
+                    window.location.href = "login.html";
+                }, 1000);
+            }
         } catch (error) {
-            console.error("Registration request error:", error);
+            console.error("Registration error:", error);
 
-            showMessage(
-                "register-message",
-                "Could not connect to the server. Make sure npm start is running."
-            );
+            if (message) {
+                message.textContent = "Unable to register.";
+            }
         }
     });
 }
 
+// Login
 function setupLogin() {
     const loginForm = document.getElementById("login-form");
 
@@ -111,12 +79,12 @@ function setupLogin() {
     loginForm.addEventListener("submit", async (event) => {
         event.preventDefault();
 
-        const email = document.getElementById("login-email").value.trim();
-        const password =
-            document.getElementById("login-password").value;
+        const email = document.getElementById("email").value;
+        const password = document.getElementById("password").value;
+        const message = document.getElementById("login-message");
 
         try {
-            const response = await fetch(`${API_URL}/login`, {
+            const response = await fetch("/api/login", {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json"
@@ -130,57 +98,39 @@ function setupLogin() {
             const data = await response.json();
 
             if (!response.ok) {
-                showMessage(
-                    "login-message",
-                    data.message || "Login failed."
-                );
+                if (message) {
+                    message.textContent = data.message;
+                }
+
                 return;
             }
 
             localStorage.setItem(
-                "peerTutoringUser",
+                "loggedInUser",
                 JSON.stringify(data.user)
             );
 
-            showMessage(
-                "login-message",
-                "Login successful. Redirecting...",
-                "success"
+            localStorage.setItem(
+                "user",
+                JSON.stringify(data.user)
             );
 
-            setTimeout(() => {
-                if (data.user.role === "tutor") {
-                    window.location.href = "tutor-dashboard.html";
-                } else {
-                    window.location.href = "student-dashboard.html";
-                }
-            }, 800);
+            if (data.user.role === "student") {
+                window.location.href = "student-dashboard.html";
+            } else {
+                window.location.href = "tutor-dashboard.html";
+            }
         } catch (error) {
-            console.error("Login request error:", error);
+            console.error("Login error:", error);
 
-            showMessage(
-                "login-message",
-                "Could not connect to the server. Make sure npm start is running."
-            );
+            if (message) {
+                message.textContent = "Unable to log in.";
+            }
         }
     });
 }
 
-function getLoggedInUser() {
-    const savedUser = localStorage.getItem("peerTutoringUser");
-
-    if (!savedUser) {
-        return null;
-    }
-
-    try {
-        return JSON.parse(savedUser);
-    } catch (error) {
-        localStorage.removeItem("peerTutoringUser");
-        return null;
-    }
-}
-
+// Logout
 function setupLogout() {
     const logoutLinks = document.querySelectorAll(".logout-link");
 
@@ -188,15 +138,17 @@ function setupLogout() {
         link.addEventListener("click", (event) => {
             event.preventDefault();
 
-            localStorage.removeItem("peerTutoringUser");
+            localStorage.removeItem("loggedInUser");
+            localStorage.removeItem("user");
+
             window.location.href = "login.html";
         });
     });
 }
 
+// Protect student and tutor pages
 function protectDashboard() {
     const protectedPage = document.body.dataset.protected;
-    const requiredRole = document.body.dataset.role;
 
     if (protectedPage !== "true") {
         return;
@@ -209,24 +161,125 @@ function protectDashboard() {
         return;
     }
 
+    const requiredRole = document.body.dataset.role;
+
     if (requiredRole && user.role !== requiredRole) {
-        if (user.role === "tutor") {
-            window.location.href = "tutor-dashboard.html";
-        } else {
+        if (user.role === "student") {
             window.location.href = "student-dashboard.html";
+        } else {
+            window.location.href = "tutor-dashboard.html";
         }
     }
 }
 
+// Display logged-in user's name
 function displayLoggedInUser() {
-    const user = getLoggedInUser();
     const welcomeName = document.getElementById("welcome-name");
+    const user = getLoggedInUser();
 
-    if (user && welcomeName) {
+    if (welcomeName && user) {
         welcomeName.textContent = user.name;
     }
 }
 
+// Load tutors onto tutors page
+async function loadTutors() {
+    const tutorList = document.getElementById("tutor-list");
+
+    if (!tutorList) {
+        return;
+    }
+
+    try {
+        const response = await fetch("/api/tutors");
+        const tutors = await response.json();
+
+        tutorList.innerHTML = "";
+
+        if (!response.ok || tutors.length === 0) {
+            tutorList.innerHTML = "<p>No tutors are available.</p>";
+            return;
+        }
+
+        tutors.forEach((tutor) => {
+            const card = document.createElement("article");
+
+            card.className = "tutor-card";
+
+            card.innerHTML = `
+                <h2>${tutor.name}</h2>
+                <p><strong>Subject:</strong> ${
+                    tutor.subject || "Not provided"
+                }</p>
+                <p><strong>Experience:</strong> ${
+                    tutor.experience || "Not provided"
+                }</p>
+                <p><strong>Availability:</strong> ${
+                    tutor.availability || "Not provided"
+                }</p>
+                <p><strong>Rating:</strong> ${
+                    tutor.rating || "No ratings yet"
+                }</p>
+                <a
+                    href="schedule.html?tutorId=${tutor.user_id}"
+                    class="btn"
+                >
+                    Request Session
+                </a>
+            `;
+
+            tutorList.appendChild(card);
+        });
+    } catch (error) {
+        console.error("Unable to load tutors:", error);
+        tutorList.innerHTML = "<p>Unable to load tutors.</p>";
+    }
+}
+
+// Load tutors into schedule dropdown
+async function loadScheduleTutors() {
+    const tutorSelect = document.getElementById("schedule-tutor");
+
+    if (!tutorSelect) {
+        return;
+    }
+
+    try {
+        const response = await fetch("/api/tutors");
+        const tutors = await response.json();
+
+        tutorSelect.innerHTML =
+            '<option value="">Select a tutor</option>';
+
+        if (!response.ok) {
+            console.error("Tutor request failed:", tutors);
+            return;
+        }
+
+        tutors.forEach((tutor) => {
+            const option = document.createElement("option");
+
+            option.value = tutor.user_id;
+            option.textContent = tutor.name;
+
+            tutorSelect.appendChild(option);
+        });
+
+        const parameters = new URLSearchParams(
+            window.location.search
+        );
+
+        const selectedTutorId = parameters.get("tutorId");
+
+        if (selectedTutorId) {
+            tutorSelect.value = selectedTutorId;
+        }
+    } catch (error) {
+        console.error("Unable to load schedule tutors:", error);
+    }
+}
+
+// Schedule tutoring session
 function setupSchedule() {
     const scheduleForm = document.getElementById("schedule-form");
 
@@ -238,9 +291,14 @@ function setupSchedule() {
         event.preventDefault();
 
         const user = getLoggedInUser();
+        const message = document.getElementById("schedule-message");
 
-        if (!user) {
-            window.location.href = "login.html";
+        if (!user || user.role !== "student") {
+            if (message) {
+                message.textContent =
+                    "You must be logged in as a student.";
+            }
+
             return;
         }
 
@@ -248,7 +306,7 @@ function setupSchedule() {
             document.getElementById("schedule-tutor").value;
 
         const subject =
-            document.getElementById("schedule-subject").value.trim();
+            document.getElementById("schedule-subject").value;
 
         const sessionDate =
             document.getElementById("schedule-date").value;
@@ -257,10 +315,10 @@ function setupSchedule() {
             document.getElementById("schedule-time").value;
 
         const notes =
-            document.getElementById("schedule-notes").value.trim();
+            document.getElementById("schedule-notes").value;
 
         try {
-            const response = await fetch(`${API_URL}/sessions`, {
+            const response = await fetch("/api/sessions", {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json"
@@ -277,37 +335,32 @@ function setupSchedule() {
 
             const data = await response.json();
 
-            if (!response.ok) {
-                showMessage(
-                    "schedule-message",
-                    data.message || "Unable to schedule session."
-                );
-                return;
+            if (message) {
+                message.textContent = data.message;
             }
 
-            showMessage(
-                "schedule-message",
-                "Session scheduled successfully.",
-                "success"
-            );
-
-            setTimeout(() => {
-                window.location.href = "student-dashboard.html";
-            }, 800);
+            if (response.ok) {
+                setTimeout(() => {
+                    window.location.href =
+                        "student-dashboard.html";
+                }, 1000);
+            }
         } catch (error) {
-            console.error("Schedule request error:", error);
+            console.error("Scheduling error:", error);
 
-            showMessage(
-                "schedule-message",
-                "Could not connect to the server."
-            );
+            if (message) {
+                message.textContent =
+                    "Unable to schedule session.";
+            }
         }
     });
 }
 
+// Load scheduled sessions on student dashboard
 async function loadStudentSessions() {
-    const sessionList =
-        document.getElementById("student-session-list");
+    const sessionList = document.getElementById(
+        "student-session-list"
+    );
 
     if (!sessionList) {
         return;
@@ -315,69 +368,89 @@ async function loadStudentSessions() {
 
     const user = getLoggedInUser();
 
-    if (!user) {
+    if (!user || user.role !== "student") {
         return;
     }
 
     try {
         const response = await fetch(
-            `${API_URL}/students/${user.userId}/sessions`
+            `/api/students/${user.userId}/sessions`
         );
 
         const sessions = await response.json();
 
         if (!response.ok) {
-            throw new Error("Unable to load sessions.");
-        }
-
-        if (sessions.length === 0) {
+            sessionList.innerHTML =
+                "<p>Unable to load sessions.</p>";
             return;
         }
 
-        sessionList.innerHTML = sessions
-            .map((session) => {
-                const date = new Date(
-                    session.session_date
-                ).toLocaleDateString();
+        if (sessions.length === 0) {
+            sessionList.innerHTML = `
+                <article class="session-card empty-state">
+                    <h3>No upcoming sessions</h3>
+                    <p>
+                        You have not scheduled any tutoring
+                        sessions yet.
+                    </p>
+                    <a href="schedule.html" class="btn">
+                        Schedule a Session
+                    </a>
+                </article>
+            `;
 
-                return `
-                    <article class="session-card">
-                        <h3>${session.subject}</h3>
+            return;
+        }
 
-                        <p>
-                            <strong>Tutor:</strong>
-                            ${session.tutor_name}
-                        </p>
+        sessionList.innerHTML = "";
 
-                        <p>
-                            <strong>Date:</strong>
-                            ${date}
-                        </p>
+        sessions.forEach((session) => {
+            const card = document.createElement("article");
 
-                        <p>
-                            <strong>Time:</strong>
-                            ${session.session_time}
-                        </p>
+            card.className = "session-card";
 
-                        <p>
-                            <strong>Status:</strong>
-                            ${session.status || "Pending"}
-                        </p>
-                    </article>
-                `;
-            })
-            .join("");
-    } catch (error) {
-        console.error("Session loading error:", error);
+            const date = new Date(
+                `${session.session_date}T00:00:00`
+            );
 
-        sessionList.innerHTML = `
-            <article class="session-card empty-state">
-                <h3>Unable to load sessions</h3>
-
+            card.innerHTML = `
+                <h3>${session.subject}</h3>
                 <p>
-                    Make sure the server and MySQL database are running.
+                    <strong>Tutor:</strong>
+                    ${session.tutor_name}
                 </p>
-            </article>
-        `;
+                <p>
+                    <strong>Date:</strong>
+                    ${date.toLocaleDateString()}
+                </p>
+                <p>
+                    <strong>Time:</strong>
+                    ${session.session_time}
+                </p>
+                <p>
+                    <strong>Status:</strong>
+                    ${session.status}
+                </p>
+            `;
+
+            sessionList.appendChild(card);
+        });
+    } catch (error) {
+        console.error("Unable to load sessions:", error);
+
+        sessionList.innerHTML =
+            "<p>Unable to load sessions.</p>";
     }
 }
+
+document.addEventListener("DOMContentLoaded", () => {
+    setupRegistration();
+    setupLogin();
+    setupLogout();
+    protectDashboard();
+    displayLoggedInUser();
+    loadTutors();
+    loadScheduleTutors();
+    setupSchedule();
+    loadStudentSessions();
+});
