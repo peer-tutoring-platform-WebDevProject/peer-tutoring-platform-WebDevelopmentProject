@@ -12,13 +12,10 @@ app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// Serve the HTML, CSS, and JavaScript files
 app.use(express.static(path.join(__dirname, "..")));
 
 app.get("/api/status", (req, res) => {
-    res.json({
-        message: "Peer Tutoring backend is running"
-    });
+    res.json({ message: "Peer Tutoring backend is running" });
 });
 
 // Register a new user
@@ -47,11 +44,8 @@ app.post("/api/register", async (req, res) => {
             });
         }
 
-        const checkUserSql = `
-            SELECT user_id
-            FROM users
-            WHERE email = ?
-        `;
+        const checkUserSql =
+            "SELECT user_id FROM users WHERE email = ?";
 
         db.query(
             checkUserSql,
@@ -78,12 +72,7 @@ app.post("/api/register", async (req, res) => {
                 );
 
                 const insertUserSql = `
-                    INSERT INTO users (
-                        name,
-                        email,
-                        password,
-                        role
-                    )
+                    INSERT INTO users (name, email, password, role)
                     VALUES (?, ?, ?, ?)
                 `;
 
@@ -109,9 +98,7 @@ app.post("/api/register", async (req, res) => {
 
                         if (normalizedRole === "tutor") {
                             const tutorProfileSql = `
-                                INSERT INTO tutor_profiles (
-                                    user_id
-                                )
+                                INSERT INTO tutor_profiles (user_id)
                                 VALUES (?)
                             `;
 
@@ -159,12 +146,7 @@ app.post("/api/login", (req, res) => {
     const normalizedEmail = email.trim().toLowerCase();
 
     const sql = `
-        SELECT
-            user_id,
-            name,
-            email,
-            password,
-            role
+        SELECT user_id, name, email, password, role
         FROM users
         WHERE email = ?
     `;
@@ -240,7 +222,7 @@ app.get("/api/tutors", (req, res) => {
     });
 });
 
-// Schedule a tutoring session
+// Save a scheduled session
 app.post("/api/sessions", (req, res) => {
     const {
         studentId,
@@ -259,153 +241,89 @@ app.post("/api/sessions", (req, res) => {
         !sessionTime
     ) {
         return res.status(400).json({
-            message:
-                "Tutor, subject, date, and time are required."
+            message: "Please complete all required fields."
         });
     }
 
-    const selectedDateTime = new Date(
-        `${sessionDate}T${sessionTime}`
-    );
-
-    if (
-        Number.isNaN(selectedDateTime.getTime()) ||
-        selectedDateTime <= new Date()
-    ) {
-        return res.status(400).json({
-            message: "Please select a future date and time."
-        });
-    }
-
-    const conflictSql = `
-        SELECT session_id
-        FROM sessions
-        WHERE tutor_id = ?
-        AND session_date = ?
-        AND session_time = ?
-        AND status IN ('pending', 'accepted')
+    const sql = `
+        INSERT INTO sessions
+        (
+            student_id,
+            tutor_id,
+            subject,
+            session_date,
+            session_time,
+            notes
+        )
+        VALUES (?, ?, ?, ?, ?, ?)
     `;
 
     db.query(
-        conflictSql,
-        [tutorId, sessionDate, sessionTime],
-        (conflictError, conflicts) => {
-            if (conflictError) {
-                console.error(
-                    "Schedule conflict error:",
-                    conflictError
-                );
+        sql,
+        [
+            studentId,
+            tutorId,
+            subject,
+            sessionDate,
+            sessionTime,
+            notes || null
+        ],
+        (error, result) => {
+            if (error) {
+                console.error("Scheduling error:", error);
 
                 return res.status(500).json({
-                    message: "Unable to check tutor availability."
+                    message: "Unable to schedule session."
                 });
             }
 
-            if (conflicts.length > 0) {
-                return res.status(409).json({
-                    message:
-                        "That tutor already has a session at this time."
-                });
-            }
-
-            const insertSql = `
-                INSERT INTO sessions (
-                    student_id,
-                    tutor_id,
-                    subject,
-                    session_date,
-                    session_time,
-                    notes
-                )
-                VALUES (?, ?, ?, ?, ?, ?)
-            `;
-
-            db.query(
-                insertSql,
-                [
-                    studentId,
-                    tutorId,
-                    subject.trim(),
-                    sessionDate,
-                    sessionTime,
-                    notes ? notes.trim() : null
-                ],
-                (insertError, result) => {
-                    if (insertError) {
-                        console.error(
-                            "Session scheduling error:",
-                            insertError
-                        );
-
-                        return res.status(500).json({
-                            message:
-                                "Unable to schedule the session."
-                        });
-                    }
-
-                    return res.status(201).json({
-                        message:
-                            "Session scheduled successfully.",
-                        sessionId: result.insertId
-                    });
-                }
-            );
+            return res.status(201).json({
+                message: "Session scheduled successfully.",
+                sessionId: result.insertId
+            });
         }
     );
 });
 
-// Return a student's scheduled sessions
-app.get(
-    "/api/students/:studentId/sessions",
-    (req, res) => {
-        const studentId = req.params.studentId;
+// Return sessions for the logged-in student
+app.get("/api/students/:studentId/sessions", (req, res) => {
+    const studentId = req.params.studentId;
 
-        const sql = `
-            SELECT
-                s.session_id,
-                s.subject,
-                s.session_date,
-                s.session_time,
-                s.status,
-                s.notes,
-                u.name AS tutor_name
-            FROM sessions s
-            INNER JOIN users u
-                ON s.tutor_id = u.user_id
-            WHERE s.student_id = ?
-            ORDER BY
-                s.session_date ASC,
-                s.session_time ASC
-        `;
+    const sql = `
+        SELECT
+            s.session_id,
+            s.subject,
+            s.session_date,
+            s.session_time,
+            s.status,
+            s.notes,
+            u.name AS tutor_name
+        FROM sessions s
+        INNER JOIN users u
+            ON s.tutor_id = u.user_id
+        WHERE s.student_id = ?
+        ORDER BY s.session_date, s.session_time
+    `;
 
-        db.query(sql, [studentId], (error, sessions) => {
-            if (error) {
-                console.error(
-                    "Student session lookup error:",
-                    error
-                );
+    db.query(sql, [studentId], (error, sessions) => {
+        if (error) {
+            console.error("Session lookup error:", error);
 
-                return res.status(500).json({
-                    message: "Unable to load sessions."
-                });
-            }
+            return res.status(500).json({
+                message: "Unable to load sessions."
+            });
+        }
 
-            return res.json(sessions);
-        });
-    }
-);
+        return res.json(sessions);
+    });
+});
 
-// Send index.html when opening the website
 app.get("/", (req, res) => {
-    res.sendFile(
-        path.join(__dirname, "..", "index.html")
-    );
+    res.sendFile(path.join(__dirname, "..", "index.html"));
 });
 
 const PORT = process.env.PORT || 3000;
 
 app.listen(PORT, () => {
-    console.log(
-        `Server running at http://localhost:${PORT}`
-    );
+    console.log(`Server running at http://localhost:${PORT}`);
 });
