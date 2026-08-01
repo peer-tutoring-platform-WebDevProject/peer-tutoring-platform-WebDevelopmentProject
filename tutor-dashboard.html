@@ -27,8 +27,7 @@
         <div class="nav-links">
             <a href="tutor-dashboard.html">Dashboard</a>
             <a href="tutors.html">Tutor Listings</a>
-            <a href="schedule.html">Schedule</a>
-            <a href="reviews.html">Reviews</a>
+            <a href="tutors.html">Tutor Listings</a>
             <a href="#" class="logout-link">Logout</a>
         </div>
     </nav>
@@ -46,17 +45,18 @@
 
         <section class="dashboard-grid">
 
-            <article class="dashboard-card">
+            <article class="dashboard-card profile-card">
                 <h2>Manage Profile</h2>
-
-                <p>
-                    Update the subjects you teach, your experience,
-                    and your tutor description.
-                </p>
-
-                <a href="tutors.html" class="btn">
-                    View Tutor Profile
-                </a>
+                <form id="tutor-profile-form">
+                    <label for="profile-subject">Subject</label>
+                    <input id="profile-subject" maxlength="100" placeholder="Example: Computer Science" required>
+                    <label for="profile-experience">Experience</label>
+                    <textarea id="profile-experience" maxlength="500" placeholder="Courses, skills, and tutoring experience" required></textarea>
+                    <label for="profile-availability">Availability</label>
+                    <input id="profile-availability" maxlength="255" placeholder="Example: Mon/Wed after 4 PM" required>
+                    <p id="profile-message" class="form-message" aria-live="polite"></p>
+                    <button class="btn" type="submit">Save Profile</button>
+                </form>
             </article>
 
             <article class="dashboard-card">
