@@ -1,60 +1,40 @@
 # Peer Tutoring Platform
 
-A full-stack web application that connects students with peer tutors. Users can create accounts, search for tutors, manage availability, schedule tutoring sessions, and submit ratings and reviews.
+A student-level full-stack project for connecting students with peer tutors.
 
-## Features
+## Working features
 
-- Student and tutor registration
-- Secure login and logout
-- Role-based student and tutor dashboards
-- Tutor search and filtering
-- Tutor profiles
-- Availability management
-- Tutoring-session scheduling
-- Ratings and reviews
+- Student and tutor registration with hashed passwords
+- Login, logout, and role-based dashboards
+- Tutor profile editing
+- Tutor search by name, subject, experience, or availability
+- Session requests with future-date and double-booking validation
+- Tutor accept, decline, and complete actions
+- Student session history and statuses
+- Reviews after a completed session
+- Calculated tutor rating averages
+- Responsive styling and escaped dynamic content
+
+## Setup
+
+1. Install Node.js and MySQL.
+2. Run `database/schema.sql` in MySQL. For an older copy of this project, use a fresh `peer_tutoring_db` because the original schema was inconsistent.
+3. Copy `.env.example` to `backend/.env` and enter your MySQL credentials.
+4. Run `npm install`.
+5. Run `npm start`.
+6. Open `http://localhost:3000`.
+
+## Test the full workflow
+
+1. Register a tutor, log in, and complete the tutor profile.
+2. Register a student and request a future session.
+3. Log in as the tutor and accept, then mark the session completed.
+4. Log in as the student and submit a review.
 
 ## Technologies
 
-- HTML
-- CSS
-- JavaScript
-- Node.js
-- Express.js
-- MySQL
-- REST APIs
-
-## Installation
-
-1. Clone the repository:
-
-   git clone https://github.com/peer-tutoring-platform-WebDevProject/peer-tutoring-platform-WebDevelopmentProject.git
-
-2. Enter the project folder:
-
-   cd peer-tutoring-platform-WebDevelopmentProject
-
-3. Install dependencies:
-
-   npm install
-
-4. Create a `.env` file using `.env.example`.
-
-5. Create the MySQL database and run the provided SQL schema.
-
-6. Start the application:
-
-   npm start
-
-## Environment Variables
-
-DB_HOST=localhost
-DB_USER=root
-DB_PASSWORD=your_password
-DB_NAME=peer_tutoring_db
-PORT=3000
+HTML, CSS, JavaScript, Node.js, Express, MySQL, bcrypt, REST APIs.
 
 ## Authors
 
 Anag Venkat and Jacky Chen
-
-Developed as a full-stack Web Development course project.
