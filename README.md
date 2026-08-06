@@ -37,4 +37,4 @@ HTML, CSS, JavaScript, Node.js, Express, MySQL, bcrypt, REST APIs.
 
 ## Authors
 
-Anag Venkat and Jacky Chen
+## Anag Venkat and Jacky Chen
