@@ -1,112 +1,131 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎓</text></svg>">
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0"
-    >
-
-    <meta
-        name="description"
-        content="Find peer tutors, schedule tutoring sessions, and improve your academic performance."
-    >
-
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Find peer tutors by subject, see which days they are free and request a tutoring session.">
     <title>Peer Tutoring Platform</title>
-
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -2 28 28'%3E%3Cpath fill='%2317191a' d='M0 0h20v24h-4.4v-7h-1.2v3H10v-3H8.8v7H4.4v-7H3.2v7H0z'/%3E%3C/svg%3E">
+    <link rel="preload" href="css/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="css/style.css">
 </head>
-
 <body>
 
-    <nav>
+    <nav aria-label="Main">
         <a href="index.html" class="nav-brand">
+            <svg viewBox="0 0 20 24" aria-hidden="true"><path fill="currentColor" d="M0 0h20v24h-4.4v-7h-1.2v3H10v-3H8.8v7H4.4v-7H3.2v7H0z"/></svg>
             Peer Tutoring
         </a>
 
         <div class="nav-links" id="nav-links"></div>
     </nav>
 
-    <main class="hero">
+    <main>
+        <div class="hero wrap">
+            <div>
+                <h1>Find a student who can explain it</h1>
+                <p class="lede">
+                    Tutors here are other students. Search by subject, see which
+                    days they are free and request a session.
+                </p>
+                <div class="buttons">
+                    <a href="register.html" class="btn">Create an account</a>
+                    <a href="login.html" class="btn secondary">Log in</a>
+                </div>
+            </div>
 
-        <h1>Find the Right Peer Tutor</h1>
-
-        <p>
-            Connect with knowledgeable students who can help you understand
-            difficult subjects, prepare for exams, and reach your academic goals.
-        </p>
-
-        <div class="buttons">
-            <a href="register.html" class="btn">
-                Create an Account
-            </a>
-
-            <a href="login.html" class="btn secondary">
-                Login
-            </a>
+            <div class="hero-flyers" role="img" aria-label="Three example tutor flyers with a tear-off tab for each day the tutor is free">
+            <div class="flyer paper-computing">
+                <div class="flyer-body">
+                    <p class="flyer-subject">Computer Science</p>
+                    <p class="flyer-name">Sarah Johnson</p>
+                    <p class="flyer-text">HTML, CSS, JavaScript and Python</p>
+                    <p class="flyer-meta"><span>Tuesday and Thursday</span></p>
+                </div>
+                <div class="tabs">
+                    <span class="tab torn"></span>
+                    <span class="tab"><span>Tue</span></span>
+                    <span class="tab torn"></span>
+                    <span class="tab"><span>Thu</span></span>
+                    <span class="tab torn"></span>
+                    <span class="tab torn"></span>
+                    <span class="tab torn"></span>
+                </div>
+            </div>
+            <div class="flyer paper-science">
+                <div class="flyer-body">
+                    <p class="flyer-subject">Biology</p>
+                    <p class="flyer-name">Emily Chen</p>
+                    <p class="flyer-text">Anatomy, genetics and lab reports</p>
+                    <p class="flyer-meta"><span>Saturday and Sunday</span></p>
+                </div>
+                <div class="tabs">
+                    <span class="tab torn"></span>
+                    <span class="tab torn"></span>
+                    <span class="tab torn"></span>
+                    <span class="tab torn"></span>
+                    <span class="tab torn"></span>
+                    <span class="tab"><span>Sat</span></span>
+                    <span class="tab"><span>Sun</span></span>
+                </div>
+            </div>
+            <div class="flyer paper-math">
+                <div class="flyer-body">
+                    <p class="flyer-subject">Mathe&shy;matics</p>
+                    <p class="flyer-name">John Smith</p>
+                    <p class="flyer-text">Algebra, calculus and statistics</p>
+                    <p class="flyer-meta"><span>Monday, Wednesday and Friday</span></p>
+                </div>
+                <div class="tabs">
+                    <span class="tab"><span>Mon</span></span>
+                    <span class="tab torn"></span>
+                    <span class="tab pulled"><span>Wed</span></span>
+                    <span class="tab torn"></span>
+                    <span class="tab"><span>Fri</span></span>
+                    <span class="tab torn"></span>
+                    <span class="tab torn"></span>
+                </div>
+            </div>
+            </div>
         </div>
 
+        <section class="wrap" aria-labelledby="steps-title">
+          <div class="steps">
+            <h2 id="steps-title">How it works</h2>
+            <ol>
+            <li>
+                <span class="step-number" aria-hidden="true">1</span>
+                <div>
+                    <h3>Create an account</h3>
+                    <p>Register as a student who wants help or as a tutor who gives it</p>
+                </div>
+                <a href="register.html" class="text-link">Register</a>
+            </li>
+            <li>
+                <span class="step-number" aria-hidden="true">2</span>
+                <div>
+                    <h3>Find a tutor</h3>
+                    <p>Search by subject, experience, availability and rating</p>
+                </div>
+                <a href="tutors.html" class="text-link">Browse tutors</a>
+            </li>
+            <li>
+                <span class="step-number" aria-hidden="true">3</span>
+                <div>
+                    <h3>Schedule a session</h3>
+                    <p>Pick a date and time and send the tutor your request</p>
+                </div>
+                <a href="schedule.html" class="text-link">Schedule</a>
+            </li>
+            </ol>
+          </div>
+        </section>
     </main>
 
-    <section class="dashboard-container">
-
-        <h2 class="section-title">How It Works</h2>
-
-        <div class="dashboard-grid">
-
-            <article class="dashboard-card">
-                <h2>1. Create an Account</h2>
-
-                <p>
-                    Register as a student looking for help or as a tutor
-                    interested in helping other students.
-                </p>
-
-                <a href="register.html" class="btn">
-                    Register
-                </a>
-            </article>
-
-            <article class="dashboard-card">
-                <h2>2. Find a Tutor</h2>
-
-                <p>
-                    Browse tutors and search by subject, experience,
-                    availability, and rating.
-                </p>
-
-                <a href="tutors.html" class="btn">
-                    Browse Tutors
-                </a>
-            </article>
-
-            <article class="dashboard-card">
-                <h2>3. Schedule a Session</h2>
-
-                <p>
-                    Choose a tutor, select a date and time, and submit
-                    your tutoring-session request.
-                </p>
-
-                <a href="schedule.html" class="btn">
-                    Schedule
-                </a>
-            </article>
-
-        </div>
-
-    </section>
-
     <footer>
-        <p>
-            &copy; 2026 Peer Tutoring Platform. All rights reserved.
-        </p>
+        <p>&copy; 2026 Peer Tutoring Platform</p>
     </footer>
 
     <script type="module" src="js/script.js"></script>
-
 </body>
-
 </html>

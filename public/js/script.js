@@ -81,13 +81,13 @@ function setupLogin(form) {
   });
 }
 
-function setupTutorList(list) {
+function setupTutorList(list, user) {
   $('tutor-day').innerHTML = `<option value="">Any day</option>${templates.dayOptions()}`;
   const load = async () => {
     const query = new URLSearchParams({ search: $('tutor-search').value, day: $('tutor-day').value });
     try {
       const tutors = await api(`/api/tutors?${query}`);
-      list.innerHTML = tutors.map(templates.tutorCard).join('')
+      list.innerHTML = tutors.map(tutor => templates.tutorCard(tutor, user)).join('')
         || templates.notice('No tutors found', 'Try another subject or a different day.');
     } catch (error) {
       list.innerHTML = templates.notice("Tutors didn't load", error.message);
@@ -101,7 +101,7 @@ function setupTutorList(list) {
 async function setupTutorPage(page, user) {
   try {
     const tutor = await api(`/api/tutors/${encodeURIComponent(params.get('id'))}`);
-    document.title = `${tutor.name} - Peer Tutoring Platform`;
+    document.title = `${tutor.name} | Peer Tutoring`;
     page.innerHTML = templates.tutorPage(tutor, user);
   } catch (error) {
     page.innerHTML = templates.notice("This tutor's page didn't load", error.message, '<a class="btn" href="tutors.html">Find a tutor</a>');
@@ -154,6 +154,7 @@ async function setupSchedule(form) {
   let suggested = '';
   const showTutor = () => {
     const tutor = tutors.find(t => String(t.tutor_id) === tutorSelect.value);
+    form.parentElement.className = `form-card ${tutor ? templates.paperFor(tutor.subject) : ''}`;
     $('schedule-hours').textContent = tutor ? tutor.hours.map(formatHours).join(', ') : '';
     // Fill in the tutor's subject, unless the student has typed their own.
     if ($('schedule-subject').value === suggested) $('schedule-subject').value = suggested = tutor?.subject || '';

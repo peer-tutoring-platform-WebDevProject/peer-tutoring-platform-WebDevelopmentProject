@@ -1,24 +1,18 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎓</text></svg>">
-
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0"
-    >
-
-    <title>Login - Peer Tutoring Platform</title>
-
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Log in | Peer Tutoring</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -2 28 28'%3E%3Cpath fill='%2317191a' d='M0 0h20v24h-4.4v-7h-1.2v3H10v-3H8.8v7H4.4v-7H3.2v7H0z'/%3E%3C/svg%3E">
+    <link rel="preload" href="css/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="css/style.css">
 </head>
-
 <body>
 
-    <nav>
+    <nav aria-label="Main">
         <a href="index.html" class="nav-brand">
+            <svg viewBox="0 0 20 24" aria-hidden="true"><path fill="currentColor" d="M0 0h20v24h-4.4v-7h-1.2v3H10v-3H8.8v7H4.4v-7H3.2v7H0z"/></svg>
             Peer Tutoring
         </a>
 
@@ -26,69 +20,31 @@
     </nav>
 
     <main class="form-container">
-
-        <div class="form-card">
-
-            <h1>Welcome Back</h1>
-
-            <p class="form-description">
-                Log in to access your peer tutoring account.
-            </p>
-
-            <form id="login-form">
-
-                <label for="login-email">
-                    Email
-                </label>
-
-                <input
-                    type="email"
-                    id="login-email"
-                    name="email"
-                    placeholder="Enter your email"
-                    autocomplete="email"
-                    required
-                >
-
-                <label for="login-password">
-                    Password
-                </label>
-
-                <input
-                    type="password"
-                    id="login-password"
-                    name="password"
-                    placeholder="Enter your password"
-                    autocomplete="current-password"
-                    required
-                >
-
-                <p
-                    id="login-message"
-                    class="form-message"
-                    aria-live="polite"
-                ></p>
-
-                <button type="submit" class="btn">
-                    Login
-                </button>
-
-            </form>
-
-            <p class="small-text">
-                Don't have an account?
-
-                <a href="register.html">
-                    Register here
-                </a>
-            </p>
-
+        <div class="form-intro">
+            <h1>Log in</h1>
+            <p class="lede">See your sessions, requests and reviews</p>
+            <p class="small-text">No account yet? <a href="register.html">Register</a></p>
         </div>
 
+        <div class="form-card">
+            <form id="login-form">
+                <label for="login-email">Email</label>
+                <input id="login-email" type="email" name="email" autocomplete="email" required>
+
+                <label for="login-password">Password</label>
+                <input id="login-password" type="password" name="password" autocomplete="current-password" required>
+
+                <p id="login-message" class="form-message" aria-live="polite"></p>
+
+                <button type="submit" class="btn">Log in</button>
+            </form>
+        </div>
     </main>
 
+    <footer>
+        <p>&copy; 2026 Peer Tutoring Platform</p>
+    </footer>
+
     <script type="module" src="js/script.js"></script>
-
 </body>
-
 </html>

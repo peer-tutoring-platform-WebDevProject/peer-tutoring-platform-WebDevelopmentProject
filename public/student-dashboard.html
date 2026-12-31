@@ -1,27 +1,35 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎓</text></svg>">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Your Sessions - Peer Tutoring Platform</title>
+    <title>Your sessions | Peer Tutoring</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -2 28 28'%3E%3Cpath fill='%2317191a' d='M0 0h20v24h-4.4v-7h-1.2v3H10v-3H8.8v7H4.4v-7H3.2v7H0z'/%3E%3C/svg%3E">
+    <link rel="preload" href="css/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="css/style.css">
 </head>
-
 <body data-protected="true" data-role="student">
 
-    <nav>
-        <a href="index.html" class="nav-brand">Peer Tutoring</a>
+    <nav aria-label="Main">
+        <a href="index.html" class="nav-brand">
+            <svg viewBox="0 0 20 24" aria-hidden="true"><path fill="currentColor" d="M0 0h20v24h-4.4v-7h-1.2v3H10v-3H8.8v7H4.4v-7H3.2v7H0z"/></svg>
+            Peer Tutoring
+        </a>
+
         <div class="nav-links" id="nav-links"></div>
     </nav>
 
-    <main class="dashboard-container">
-        <h1>Welcome, <span id="welcome-name">student</span></h1>
-        <p class="buttons">
-            <a href="tutors.html" class="btn">Find a tutor</a>
-            <a href="schedule.html" class="btn secondary">Request a session</a>
-        </p>
+    <main class="wrap page">
+        <div class="page-head">
+            <div>
+                <h1>Your sessions</h1>
+                <p class="lede">Logged in as <span id="welcome-name">student</span></p>
+            </div>
+            <p class="buttons">
+                <a href="tutors.html" class="btn">Find a tutor</a>
+                <a href="schedule.html" class="btn secondary">Request a session</a>
+            </p>
+        </div>
         <p id="session-message" class="form-message" aria-live="polite"></p>
 
         <section class="sessions-section">
@@ -34,9 +42,10 @@
         </section>
     </main>
 
+    <footer>
+        <p>&copy; 2026 Peer Tutoring Platform</p>
+    </footer>
 
     <script type="module" src="js/script.js"></script>
-
 </body>
-
 </html>
