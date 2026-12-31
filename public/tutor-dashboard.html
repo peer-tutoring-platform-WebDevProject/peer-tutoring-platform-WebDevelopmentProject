@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎓</text></svg>">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tutor Dashboard - Peer Tutoring Platform</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body data-protected="true" data-role="tutor">
+
+    <nav>
+        <a href="index.html" class="nav-brand">Peer Tutoring</a>
+        <div class="nav-links" id="nav-links"></div>
+    </nav>
+
+    <main class="dashboard-container">
+        <h1>Welcome, <span id="welcome-name">tutor</span></h1>
+        <p class="dashboard-subtitle"><a id="public-profile-link" class="text-link" href="tutors.html">See your public page and reviews</a></p>
+        <p id="session-message" class="form-message" aria-live="polite"></p>
+
+        <section class="sessions-section">
+            <h2>Requests and upcoming sessions</h2>
+            <div id="upcoming-sessions"></div>
+        </section>
+
+        <section class="sessions-section">
+            <h2>Your profile</h2>
+            <form id="tutor-profile-form" class="session-card profile-card">
+                <label for="profile-subject">Subject</label>
+                <input id="profile-subject" maxlength="100" required>
+                <label for="profile-experience">Experience</label>
+                <textarea id="profile-experience" maxlength="500" required></textarea>
+                <fieldset class="weekly-hours">
+                    <legend>Weekly hours</legend>
+                    <div id="hours-list"></div>
+                    <button type="button" id="add-hours" class="btn secondary">Add hours</button>
+                </fieldset>
+                <p id="profile-message" class="form-message" aria-live="polite"></p>
+                <button class="btn" type="submit">Save profile</button>
+            </form>
+        </section>
+
+        <section class="sessions-section">
+            <h2>Past and cancelled</h2>
+            <div id="past-sessions"></div>
+        </section>
+    </main>
+
+
+    <script type="module" src="js/script.js"></script>
+
+</body>
+
+</html>

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎓</text></svg>">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leave a Review - Peer Tutoring Platform</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body data-protected="true" data-role="student">
+
+    <nav>
+        <a href="index.html" class="nav-brand">Peer Tutoring</a>
+        <div class="nav-links" id="nav-links"></div>
+    </nav>
+
+    <main class="form-container">
+        <div class="form-card">
+            <h1>Leave a review</h1>
+            <p class="form-description">You can review any tutor you have finished a session with. Sending a second review replaces the first.</p>
+
+            <form id="review-form">
+                <label for="review-tutor">Tutor</label>
+                <select id="review-tutor" required></select>
+
+                <label for="review-rating">Rating</label>
+                <select id="review-rating" required>
+                    <option value="">Select a rating</option>
+                    <option value="5">5, excellent</option>
+                    <option value="4">4, very good</option>
+                    <option value="3">3, good</option>
+                    <option value="2">2, fair</option>
+                    <option value="1">1, poor</option>
+                </select>
+
+                <label for="review-comment">Review</label>
+                <textarea id="review-comment" rows="6" maxlength="1000" required></textarea>
+
+                <p id="review-message" class="form-message" aria-live="polite"></p>
+                <button type="submit" class="btn">Save review</button>
+            </form>
+        </div>
+    </main>
+
+
+    <script type="module" src="js/script.js"></script>
+
+</body>
+
+</html>

@@ -1,40 +1,61 @@
 # Peer Tutoring Platform
 
-A student-level full-stack project for connecting students with peer tutors.
+Students find a peer tutor, see which times are still open, and book one. Tutors set their weekly hours, answer requests and collect reviews.
 
-## Working features
+Built with Node.js, Express and MySQL, with plain HTML, CSS and JavaScript in the browser.
 
-- Student and tutor registration with hashed passwords
-- Login, logout, and role-based dashboards
-- Tutor profile editing
-- Tutor search by name, subject, experience, or availability
-- Session requests with future-date and double-booking validation
-- Tutor accept, decline, and complete actions
-- Student session history and statuses
-- Reviews after a completed session
-- Calculated tutor rating averages
-- Responsive styling and escaped dynamic content
+## What it does
 
-## Setup
+**Students** search tutors by subject or day, read reviews, book an open time, cancel, and review a tutor after a session.
 
-1. Install Node.js and MySQL.
-2. Run `database/schema.sql` in MySQL. For an older copy of this project, use a fresh `peer_tutoring_db` because the original schema was inconsistent.
-3. Copy `.env.example` to `backend/.env` and enter your MySQL credentials.
-4. Run `npm install`.
-5. Run `npm start`.
-6. Open `http://localhost:3000`.
+**Tutors** set a profile and weekly hours, accept or decline requests, and mark sessions completed. Each tutor has a public page.
 
-## Test the full workflow
+## How it works
 
-1. Register a tutor, log in, and complete the tutor profile.
-2. Register a student and request a future session.
-3. Log in as the tutor and accept, then mark the session completed.
-4. Log in as the student and submit a review.
+- **No double booking.** Open times come from the tutor's weekly hours minus the sessions already booked. A booking locks both people's rows in a transaction, so when several students ask for the same time at once, one gets it. A test sends ten requests together to check this.
+- **Permissions are checked on the server.** Logging in sets an HttpOnly cookie, and the server works out who is asking from that. People can see and change only their own sessions.
+- **Passwords and logins are stored as hashes.** Passwords use bcrypt. The login table holds only a hash of each cookie's token, and login attempts are limited.
+- **Email addresses stay private** until a tutor accepts the session.
+- **Times follow the campus clock** set in `APP_TIME_ZONE`, wherever the server runs.
 
-## Technologies
+## Run it
 
-HTML, CSS, JavaScript, Node.js, Express, MySQL, bcrypt, REST APIs.
+You need [Node.js](https://nodejs.org) 20.11 or newer and MySQL 8.0.19 or newer.
+
+1. Copy `.env.example` to `backend/.env` and enter your MySQL login.
+2. Run `npm install`.
+3. Run `npm run db:demo` for a database filled with demo tutors, or `npm run db:setup` for an empty one.
+4. Run `npm start` and open <http://localhost:3000>.
+
+`db:demo` **deletes everything** in the database named in `backend/.env` first. If you ran an older version of this project, its tables don't fit this one: use `db:demo`, or set a new `DB_NAME`.
+
+Demo logins, all with the password `demo-password`:
+
+| Account | Email |
+| --- | --- |
+| Student | `sam@example.edu` |
+| Tutor | `maya@example.edu` |
+
+## Test it
+
+```
+npm test
+```
+
+The tests run the real server against MySQL, in a separate `peer_tutoring_test` database that is recreated on each run. GitHub Actions runs them on every push.
+
+## Where things are
+
+| Path | What it holds |
+| --- | --- |
+| `backend/slots.js` | The rules for which times are open |
+| `backend/auth.js` | Login cookies and role checks |
+| `backend/routes/` | The API: accounts, tutors, sessions and reviews |
+| `database/schema.sql` | The tables |
+| `public/` | The pages, styles and browser scripts |
+| `scripts/database.js` | Database setup and demo data |
+| `test/` | Tests for the booking rules and the API |
 
 ## Authors
 
-## Anag Venkat and Jacky Chen
+Anag Venkat and Jacky Chen

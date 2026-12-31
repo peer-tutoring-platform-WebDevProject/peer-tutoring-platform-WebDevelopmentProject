@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎓</text></svg>">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Request a Session - Peer Tutoring Platform</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body data-protected="true" data-role="student">
+
+    <nav>
+        <a href="index.html" class="nav-brand">Peer Tutoring</a>
+        <div class="nav-links" id="nav-links"></div>
+    </nav>
+
+    <main class="form-container">
+        <section class="form-card" aria-labelledby="schedule-title">
+            <h1 id="schedule-title">Request a session</h1>
+            <p class="form-description">Pick a tutor and a day to see the times that are still open.</p>
+
+            <form id="schedule-form">
+                <label for="schedule-tutor">Tutor</label>
+                <select id="schedule-tutor" required></select>
+                <p id="schedule-hours" class="form-help"></p>
+
+                <label for="schedule-subject">Subject</label>
+                <input type="text" id="schedule-subject" maxlength="100" autocomplete="off" required>
+
+                <label for="schedule-duration">Length</label>
+                <select id="schedule-duration">
+                    <option value="30">30 minutes</option>
+                    <option value="60" selected>1 hour</option>
+                    <option value="90">1 hour 30 minutes</option>
+                </select>
+
+                <label for="schedule-date">Date</label>
+                <input type="date" id="schedule-date" required>
+
+                <fieldset id="schedule-slots" class="slots">
+                    <legend>Open times</legend>
+                    <div id="slot-list" class="slot-list" aria-live="polite"></div>
+                </fieldset>
+
+                <label for="schedule-notes">What do you need help with? (optional)</label>
+                <textarea id="schedule-notes" rows="4" maxlength="1000"></textarea>
+
+                <p id="schedule-message" class="form-message" aria-live="polite"></p>
+                <button type="submit" class="btn">Request session</button>
+            </form>
+        </section>
+    </main>
+
+
+    <script type="module" src="js/script.js"></script>
+
+</body>
+
+</html>

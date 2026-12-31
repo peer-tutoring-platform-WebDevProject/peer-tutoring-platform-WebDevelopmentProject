@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎓</text></svg>">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Find Tutors - Peer Tutoring Platform</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+    <nav>
+        <a href="index.html" class="nav-brand">Peer Tutoring</a>
+        <div class="nav-links" id="nav-links"></div>
+    </nav>
+
+    <main class="dashboard-container">
+        <h1>Find a tutor</h1>
+        <p class="dashboard-subtitle">Search by name, subject or experience, and pick a day that suits you.</p>
+
+        <form id="tutor-search-form" class="search-box" role="search">
+            <label for="tutor-search" class="visually-hidden">Search tutors</label>
+            <input type="search" id="tutor-search" placeholder="Name, subject or experience">
+            <label for="tutor-day" class="visually-hidden">Day</label>
+            <select id="tutor-day"></select>
+            <button type="submit" class="btn">Search</button>
+        </form>
+
+        <section id="tutor-list" class="tutor-grid" aria-live="polite"></section>
+    </main>
+
+
+    <script type="module" src="js/script.js"></script>
+
+</body>
+
+</html>
