@@ -110,8 +110,8 @@ router.post('/reviews', requireUser('student'), async (req, res) => {
   );
   if (!completed) throw new HttpError(403, 'You can review a tutor after a completed session.');
   await query(
-    `INSERT INTO reviews (student_id, tutor_id, rating, comment) VALUES (?, ?, ?, ?) AS new
-     ON DUPLICATE KEY UPDATE rating = new.rating, comment = new.comment, created_at = CURRENT_TIMESTAMP`,
+    `INSERT INTO reviews (student_id, tutor_id, rating, comment) VALUES (?, ?, ?, ?)
+     ON DUPLICATE KEY UPDATE rating = VALUES(rating), comment = VALUES(comment), created_at = CURRENT_TIMESTAMP`,
     [req.user.userId, tutorId, rating, comment]
   );
   res.status(201).json({ message: 'Review saved.' });

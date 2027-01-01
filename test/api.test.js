@@ -251,3 +251,21 @@ test('broken JSON gets a clear 400', async () => {
   });
   assert.equal(response.status, 400);
 });
+
+test('resets the demo only for the nightly job', async () => {
+  await signUp('Visitor', 'student');
+  const reset = async authorization => (await fetch(`${base}/api/reset-demo`, { headers: { authorization } })).status;
+  const names = async () => (await query('SELECT name FROM users')).map(u => u.name);
+
+  assert.equal(await reset('Bearer undefined'), 404); // Off without CRON_SECRET.
+  process.env.CRON_SECRET = 'nightly secret';
+  try {
+    assert.equal(await reset('Bearer wrong'), 404);
+    assert.deepEqual(await names(), ['Visitor']);
+    assert.equal(await reset('Bearer nightly secret'), 200);
+  } finally {
+    delete process.env.CRON_SECRET;
+  }
+  assert.ok((await names()).includes('Maya Okafor'));
+  assert.ok(!(await names()).includes('Visitor'));
+});

@@ -72,6 +72,11 @@ function setupLogin(form) {
   if (params.has('next')) {
     document.querySelectorAll('a[href="register.html"]').forEach(link => { link.href += location.search; });
   }
+  document.querySelectorAll('[data-demo-email]').forEach(button => button.addEventListener('click', () => {
+    $('login-email').value = button.dataset.demoEmail;
+    $('login-password').value = 'demo-password';
+    form.requestSubmit();
+  }));
   onSubmit(form, $('login-message'), async () => {
     const { user } = await api('/api/login', {
       method: 'POST',
@@ -261,8 +266,9 @@ const SETUP = {
 
 async function start() {
   // When the server can't say who this is, treat them as a visitor.
-  const { user } = await api('/api/me').catch(() => ({ user: null }));
+  const { user, demo } = await api('/api/me').catch(() => ({ user: null }));
   if (redirected(user)) return;
+  document.querySelectorAll('[data-demo]').forEach(element => { element.hidden = !demo; });
   setupNavigation(user);
   for (const [id, setup] of Object.entries(SETUP)) {
     const element = $(id);

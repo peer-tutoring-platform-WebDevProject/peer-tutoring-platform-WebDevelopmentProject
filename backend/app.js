@@ -7,8 +7,9 @@ const { loadUser } = require('./auth');
 const app = express();
 
 // Set TRUST_PROXY=1 behind a host's load balancer, so that login limits count
-// each visitor instead of the balancer.
-if (process.env.TRUST_PROXY) app.set('trust proxy', Number(process.env.TRUST_PROXY));
+// each visitor instead of the balancer. Vercel always has one.
+const proxies = Number(process.env.TRUST_PROXY || (process.env.VERCEL ? 1 : 0));
+if (proxies) app.set('trust proxy', proxies);
 
 app.use(helmet({
   contentSecurityPolicy: { directives: { upgradeInsecureRequests: null } }
@@ -33,6 +34,7 @@ app.use('/api', express.json({ limit: '20kb' }), (req, _res, next) => {
 app.use('/api', require('./routes/accounts'));
 app.use('/api', require('./routes/tutors'));
 app.use('/api', require('./routes/sessions'));
+app.use('/api', require('./routes/demo'));
 app.use('/api', (_req, res) => res.status(404).json({ message: 'API route not found.' }));
 
 app.use((error, _req, res, _next) => {

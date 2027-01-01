@@ -67,6 +67,7 @@ router.post('/logout', async (req, res) => {
   res.json({ message: 'Logged out.' });
 });
 
-router.get('/me', (req, res) => res.json({ user: req.user }));
+// demo tells the pages to offer the demo logins. Only the public demo has CRON_SECRET.
+router.get('/me', (req, res) => res.json({ user: req.user, demo: Boolean(process.env.CRON_SECRET) }));
 
 module.exports = router;

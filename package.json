@@ -11,6 +11,7 @@
     "db:demo": "node scripts/database.js demo"
   },
   "dependencies": {
+    "@vercel/functions": "^4.0.10",
     "bcrypt": "^6.0.0",
     "dotenv": "^17.4.2",
     "express": "^5.3.0",

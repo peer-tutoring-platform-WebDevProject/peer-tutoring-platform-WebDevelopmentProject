@@ -14,7 +14,7 @@ async function setup({ reset = false } = {}) {
   try {
     const name = mysql.escapeId(database);
     if (reset) await connection.query(`DROP DATABASE IF EXISTS ${name}`);
-    await connection.query(`CREATE DATABASE IF NOT EXISTS ${name}; USE ${name}`);
+    await connection.query(`CREATE DATABASE IF NOT EXISTS ${name} COLLATE utf8mb4_0900_ai_ci; USE ${name}`);
     await connection.query(fs.readFileSync(path.join(__dirname, '..', 'database', 'schema.sql'), 'utf8'));
   } finally {
     await connection.end();
@@ -35,8 +35,9 @@ function dateOn(weekday, direction = 1) {
   }
 }
 
-async function demo() {
-  await setup({ reset: true });
+/** Replaces everything with fresh demo data. Visitors see the old data until it is done. */
+async function resetDemo() {
+  await setup();
   const connection = await mysql.createConnection({ ...config, database });
   const insert = async (table, row) => (await connection.query('INSERT INTO ?? SET ?', [table, row]))[0].insertId;
   const password = await bcrypt.hash(DEMO_PASSWORD, 10);
@@ -44,6 +45,9 @@ async function demo() {
     name, role, password, email: `${name.split(' ')[0].toLowerCase()}@example.edu`
   });
   try {
+    await connection.beginTransaction();
+    await connection.query('DELETE FROM users'); // Everything else goes with them.
+
     const students = {};
     for (const name of ['Sam Rivera', 'Priya Nair', 'Leo Martins']) students[name] = await addUser(name, 'student');
 
@@ -84,6 +88,7 @@ async function demo() {
       await addSession(student, tutor, subject, daysFromNow(-14), '15:00', 'completed');
       await insert('reviews', { student_id: students[student], tutor_id: tutors[tutor], rating, comment });
     }
+    await connection.commit();
   } finally {
     await connection.end();
   }
@@ -92,7 +97,8 @@ async function demo() {
 async function main(command) {
   if (command === 'demo') {
     if (process.env.NODE_ENV === 'production') throw new Error('db:demo deletes all data, so it does not run in production.');
-    await demo();
+    await setup({ reset: true });
+    await resetDemo();
     console.log(`Demo data is ready. Log in as sam@example.edu (student) or maya@example.edu (tutor), password "${DEMO_PASSWORD}".`);
   } else {
     await setup();
@@ -107,4 +113,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { setup, demo, daysFromNow, dateOn };
+module.exports = { setup, resetDemo, daysFromNow, dateOn };

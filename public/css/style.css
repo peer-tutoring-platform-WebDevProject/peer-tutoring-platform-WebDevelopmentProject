@@ -486,6 +486,10 @@ a.tab:focus-visible {
     font-stretch: 66%;
 }
 
+.demo-logins { margin-top: 28px; }
+
+.demo-logins .btn { margin: 12px 8px 0 0; }
+
 .form-intro .small-text {
     margin-top: 24px;
 }

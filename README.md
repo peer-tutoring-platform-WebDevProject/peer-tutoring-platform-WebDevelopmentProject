@@ -36,6 +36,17 @@ Demo logins, all with the password `demo-password`:
 | Student | `sam@example.edu` |
 | Tutor | `maya@example.edu` |
 
+## Put it online
+
+The public demo runs on [Vercel](https://vercel.com), with a free [TiDB Cloud](https://tidbcloud.com) database, which accepts MySQL queries. `vercel.json` holds the setup. In Vercel, import the repository and add two environment variables:
+
+| Name | Value |
+| --- | --- |
+| `DATABASE_URL` | The database's connection string, starting with `mysql://` |
+| `CRON_SECRET` | A long random password |
+
+Then open **Settings > Cron Jobs** in Vercel and run `/api/reset-demo` once to create the tables and demo accounts. It runs again every night and **deletes everything visitors added**. Without `CRON_SECRET` the reset is off.
+
 ## Test it
 
 ```
@@ -52,6 +63,7 @@ The tests run the real server against MySQL, in a separate `peer_tutoring_test` 
 | `backend/auth.js` | Login cookies and role checks |
 | `backend/routes/` | The API: accounts, tutors, sessions and reviews |
 | `database/schema.sql` | The tables |
+| `api/index.js` | Starts the server on Vercel |
 | `public/` | The pages, styles and browser scripts |
 | `scripts/database.js` | Database setup and demo data |
 | `test/` | Tests for the booking rules and the API |
