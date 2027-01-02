@@ -4,6 +4,18 @@ Students find a peer tutor, see which times are still open, and book one. Tutors
 
 Built with Node.js, Express and MySQL, with plain HTML, CSS and JavaScript in the browser.
 
+## Try it
+
+**[Open the live demo](https://peer-tutoring-platform-webdevelopme.vercel.app)**. On the login page, press **Sam, a student** or **Maya, a tutor**, or type one of these logins. The password is always `demo-password`.
+
+| Account | Email |
+| --- | --- |
+| Student | `sam@example.edu` |
+| Calculus tutor | `maya@example.edu` |
+| Data structures tutor | `daniel@example.edu` |
+
+Every demo account uses a first name followed by `@example.edu`. The people are made up, and the demo resets every night.
+
 ## What it does
 
 **Students** search tutors by subject or day, read reviews, book an open time, cancel, and review a tutor after a session.
@@ -29,12 +41,7 @@ You need [Node.js](https://nodejs.org) 20.11 or newer and MySQL 8.0.19 or newer.
 
 `db:demo` **deletes everything** in the database named in `backend/.env` first. If you ran an older version of this project, its tables don't fit this one: use `db:demo`, or set a new `DB_NAME`.
 
-Demo logins, all with the password `demo-password`:
-
-| Account | Email |
-| --- | --- |
-| Student | `sam@example.edu` |
-| Tutor | `maya@example.edu` |
+The [demo logins](#try-it) work here too.
 
 ## Put it online
 
